@@ -1,0 +1,19 @@
+---
+import Layout from '#layouts/Layout.astro';
+
+export const prerender = true;
+---
+
+<Layout title="Not here" description="There’s no page at this address." listed={false}>
+	<div class="sheet">
+		<h1 class="washed display">Not here</h1>
+		<p class="sub">There’s no page at this address. <a href="/">See all clips</a></p>
+	</div>
+</Layout>
+
+<style>
+	.sheet {
+		min-height: 50vh;
+		padding-top: 24px;
+	}
+</style>

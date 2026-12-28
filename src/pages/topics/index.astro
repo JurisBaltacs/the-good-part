@@ -1,0 +1,20 @@
+---
+import Heading from '#components/Heading.astro';
+import TopicIndex from '#islands/TopicIndex.svelte';
+import Layout from '#layouts/Layout.astro';
+
+export const prerender = true;
+---
+
+<Layout title="Topics" description="Every clip on The Good Part, indexed by topic.">
+	<div class="sheet">
+		<Heading title="Topics" subtitle="An index of every clip by what it’s about" />
+		<TopicIndex client:load />
+	</div>
+</Layout>
+
+<style>
+	.sheet {
+		padding-top: 20px;
+	}
+</style>

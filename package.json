@@ -1,0 +1,28 @@
+{
+	"name": "the-good-part",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#*": "./src/*"
+	},
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro build",
+		"start": "node dist/server/entry.mjs",
+		"check": "astro check && svelte-check --tsconfig ./tsconfig.json"
+	},
+	"dependencies": {
+		"@astrojs/node": "^11.2.2",
+		"@astrojs/svelte": "^9.1.7",
+		"@fontsource/barlow-semi-condensed": "^6.0.1",
+		"@fontsource/eb-garamond": "^6.0.1",
+		"astro": "^7.5.3",
+		"svelte": "^5.63.0"
+	},
+	"devDependencies": {
+		"@astrojs/check": "^0.9.12",
+		"svelte-check": "^4.8.2",
+		"typescript": "^6.0.3"
+	}
+}

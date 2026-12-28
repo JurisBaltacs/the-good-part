@@ -1,0 +1,70 @@
+---
+import Heading from '#components/Heading.astro';
+import Microphone from '#components/Microphone.astro';
+import Catalogue from '#islands/Catalogue.svelte';
+import NewestClip from '#islands/NewestClip.svelte';
+import Layout from '#layouts/Layout.astro';
+
+const description = 'Short clips from podcasts, each with its own page and its own conversation.';
+---
+
+<Layout description={description} share={{ type: 'website', title: 'The Good Part', description, image: '/microphone/og.jpg' }}>
+	<div class="sheet">
+		<div class="hero">
+			<div class="words">
+				<Heading title="The good part" subtitle="Podcast clips worth talking about" />
+				<p class="intro">Every page here holds one part of one episode, three to ten minutes long, and the conversation about it.</p>
+			</div>
+			<div class="mic"><Microphone /></div>
+			<NewestClip client:load />
+		</div>
+		<Catalogue query={Astro.url.search} client:load />
+	</div>
+</Layout>
+
+<style>
+	.hero {
+		display: grid;
+		grid-template-columns: minmax(0, 1.12fr) minmax(200px, 0.8fr) 280px;
+		margin: 20px 0 64px;
+	}
+
+	.words {
+		position: relative;
+		z-index: 1;
+	}
+
+	.intro {
+		max-width: 17em;
+		margin-top: 26px;
+		font-style: italic;
+		font-size: 22px;
+		line-height: 1.36;
+	}
+
+	.mic {
+		position: relative;
+		align-self: end;
+		margin: 0 0 -14px -34px;
+		background: radial-gradient(closest-side, var(--glow), transparent);
+	}
+
+	@media (max-width: 940px) {
+		.hero {
+			grid-template-columns: minmax(0, 1fr) minmax(170px, 0.62fr);
+		}
+	}
+
+	@media (max-width: 560px) {
+		.hero {
+			grid-template-columns: 1fr;
+			margin-bottom: 48px;
+		}
+
+		.mic {
+			justify-self: center;
+			width: min(250px, 76%);
+			margin: 14px 0 22px;
+		}
+	}
+</style>

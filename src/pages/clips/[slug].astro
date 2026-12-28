@@ -1,0 +1,19 @@
+---
+import ClipPage from '#islands/ClipPage.svelte';
+import Layout from '#layouts/Layout.astro';
+import { publishedClips } from '#lib/content.ts';
+import { pictureOf } from '#lib/stills.ts';
+
+const { slug = '' } = Astro.params;
+const { searchParams } = Astro.url;
+const clip = publishedClips.find((candidate) => candidate.slug === slug);
+---
+
+<Layout
+	title={clip?.title ?? 'Clip'}
+	description={clip ? `${clip.subtitle}. ${clip.description}` : 'A clip saved in your browser.'}
+	share={clip && { type: 'article', title: `${clip.title}: ${clip.subtitle}`, description: clip.description, image: pictureOf(clip).src }}
+	listed={Boolean(clip)}
+>
+	<ClipPage slug={slug} logo={searchParams.has('logo')} removed={searchParams.has('removed')} client:load />
+</Layout>

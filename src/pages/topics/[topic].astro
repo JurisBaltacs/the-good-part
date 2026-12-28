@@ -1,0 +1,13 @@
+---
+import TopicPage from '#islands/TopicPage.svelte';
+import Layout from '#layouts/Layout.astro';
+import { publishedClips } from '#lib/content.ts';
+import { slugify } from '#lib/format.ts';
+
+const { topic = '' } = Astro.params;
+const name = publishedClips.flatMap((clip) => clip.topics).find((candidate) => slugify(candidate) === topic);
+---
+
+<Layout title={name ?? 'Topic'} description={name ? `Podcast clips about ${name.toLowerCase()}.` : 'A topic saved in your browser.'} listed={Boolean(name)}>
+	<TopicPage slug={topic} client:load />
+</Layout>

@@ -1,0 +1,20 @@
+---
+import Heading from '#components/Heading.astro';
+import EpisodeList from '#islands/EpisodeList.svelte';
+import Layout from '#layouts/Layout.astro';
+
+export const prerender = true;
+---
+
+<Layout title="Episodes" description="Every episode with a clip on The Good Part.">
+	<div class="sheet">
+		<Heading title="Episodes" subtitle="Where the clips come from, and where in the episode they sit" />
+		<EpisodeList client:load />
+	</div>
+</Layout>
+
+<style>
+	.sheet {
+		padding-top: 20px;
+	}
+</style>

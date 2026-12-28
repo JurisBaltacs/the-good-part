@@ -1,0 +1,45 @@
+<footer class="sheet">
+	<p>A prototype. Comments and new clips are saved only in your browser.</p>
+	<p class="tools">
+		<a href="/new">New clip</a>
+		<button class="text-button" id="theme" type="button">
+			<span class="when-light">Switch to dark</span>
+			<span class="when-dark">Switch to light</span>
+		</button>
+	</p>
+</footer>
+
+<script>
+	document.querySelector('#theme')?.addEventListener('click', () => {
+		const root = document.documentElement;
+		root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+		localStorage.setItem('the-good-part/theme', root.dataset.theme);
+	});
+</script>
+
+<style>
+	footer {
+		position: relative;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 4px 32px;
+		width: 100%;
+		margin-top: 90px;
+		padding-block: 20px 26px;
+		font-style: italic;
+		color: var(--soft);
+	}
+
+	.tools {
+		display: flex;
+		align-items: baseline;
+		gap: 26px;
+	}
+
+	:global([data-theme='light']) .when-dark,
+	:global([data-theme='dark']) .when-light {
+		display: none;
+	}
+</style>

@@ -1,0 +1,14 @@
+---
+import Rule from './Rule.svelte';
+
+interface Props {
+	title: string;
+	subtitle: string;
+}
+
+const { title, subtitle } = Astro.props;
+---
+
+<h1 class="washed display">{title}</h1>
+<p class="sub">{subtitle}</p>
+<Rule />

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Capture the opening frames</title>
+		<style>
+			body {
+				margin: 0;
+				padding: 28px;
+				color: #322e26;
+				background: #f5ead6;
+				font: 19px/1.45 Georgia, serif;
+			}
+			h1 {
+				margin: 0 0 8px;
+				font-size: 32px;
+				font-weight: 500;
+			}
+			p {
+				max-width: 44em;
+				margin: 0 0 14px;
+			}
+			button {
+				padding: 9px 18px;
+				border: 1px solid #322e26;
+				border-radius: 2px;
+				color: inherit;
+				background: none;
+				font: inherit;
+				cursor: pointer;
+			}
+			button:disabled {
+				opacity: 0.45;
+				cursor: default;
+			}
+			#stage {
+				width: min(1280px, 100vw - 56px, (100vh - 40px) * 16 / 9);
+				aspect-ratio: 16 / 9;
+				margin: 18px 0;
+				background: #000;
+				isolation: isolate;
+			}
+			#stage[hidden] {
+				display: none;
+			}
+			#stage iframe {
+				display: block;
+				width: 100%;
+				height: 100%;
+				border: 0;
+			}
+			ul {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+				gap: 22px;
+				margin: 26px 0 0;
+				padding: 0;
+				list-style: none;
+			}
+			li img,
+			li .empty {
+				display: block;
+				width: 100%;
+				aspect-ratio: 16 / 9;
+				margin-bottom: 8px;
+				background: #e3d6bb;
+			}
+			li button {
+				margin-top: 6px;
+				padding: 4px 12px;
+				font-size: 16px;
+			}
+			li small {
+				display: block;
+				color: #635a47;
+				font-size: 16px;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>Capture the opening frames</h1>
+		<p>Each clip plays without sound for a few seconds, and this page saves the picture at the moment the clip starts. It takes about two minutes. When the browser asks what to share, choose this tab. Keep the tab in front until it’s done.</p>
+		<p><button id="all">Capture all the frames</button> <button id="publish" disabled>Put them on the site</button></p>
+		<p id="status" role="status"></p>
+		<div id="stage" hidden><div id="player"></div></div>
+		<ul id="shots"></ul>
+		<script type="module">
+			const LEAD = 6;
+			const PATIENCE = 90_000;
+			const byId = (id) => document.getElementById(id);
+			const [all, publish, status, stage, list] = ['all', 'publish', 'status', 'stage', 'shots'].map(byId);
+			const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+			const say = (text) => (status.textContent = text);
+
+			let shots = await (await fetch('/shots.json')).json();
+			let screen;
+			let player;
+
+			function clock(seconds) {
+				const parts = [Math.floor(seconds / 3600), Math.floor((seconds % 3600) / 60), seconds % 60];
+				return (parts[0] ? parts : parts.slice(1)).map((part, i) => (i ? String(part).padStart(2, '0') : part)).join(':');
+			}
+
+			function draw() {
+				list.replaceChildren(
+					...shots.map((shot) => {
+						const item = document.createElement('li');
+						const picture = document.createElement(shot.done ? 'img' : 'div');
+						if (shot.done) {
+							picture.src = `/frames/${shot.name}.jpg?${shot.version ?? 0}`;
+							picture.alt = '';
+						} else picture.className = 'empty';
+						const note = document.createElement('small');
+						note.textContent = shot.problem ?? `Starts at ${clock(shot.start)}`;
+						const again = document.createElement('button');
+						again.textContent = shot.done ? 'Take it again' : 'Capture';
+						again.setAttribute('aria-label', `${again.textContent}: ${shot.title}`);
+						again.onclick = () => work([shot]);
+						item.append(picture, shot.title, note, again);
+						return item;
+					})
+				);
+				publish.disabled = !shots.some((shot) => shot.done);
+			}
+
+			async function share() {
+				if (screen?.srcObject.active) return;
+				if (!window.CropTarget) throw new Error('This browser can’t capture part of a tab. Open the page in Chrome, Edge or Brave.');
+				const stream = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'browser', cursor: 'never' }, audio: false, preferCurrentTab: true, selfBrowserSurface: 'include' });
+				const [track] = stream.getVideoTracks();
+				try {
+					await track.cropTo(await CropTarget.fromElement(stage));
+				} catch {
+					track.stop();
+					throw new Error('Something other than this tab was shared. Try again and choose this tab.');
+				}
+				screen = document.createElement('video');
+				screen.muted = true;
+				screen.srcObject = stream;
+				screen.play().catch(() => {});
+			}
+
+			async function ready() {
+				if (player) return;
+				await new Promise((resolve, reject) => {
+					window.onYouTubeIframeAPIReady = resolve;
+					const script = document.createElement('script');
+					script.src = 'https://www.youtube.com/iframe_api';
+					script.onerror = () => reject(new Error('YouTube could not be reached.'));
+					document.head.append(script);
+				});
+				await new Promise((resolve) => {
+					player = new YT.Player('player', {
+						width: '100%',
+						height: '100%',
+						playerVars: { controls: 0, playsinline: 1, rel: 0, iv_load_policy: 3, disablekb: 1 },
+						events: { onReady: resolve }
+					});
+				});
+				player.mute();
+			}
+
+			async function capture(shot) {
+				const from = Math.max(0, shot.start - LEAD);
+				player.loadVideoById({ videoId: shot.video, startSeconds: from });
+				const deadline = Date.now() + PATIENCE;
+				while (player.getPlayerState() !== YT.PlayerState.PLAYING || player.getCurrentTime() < shot.start + 0.3 || player.getCurrentTime() > shot.start + 30) {
+					if (Date.now() > deadline) throw new Error('The video didn’t play.');
+					await pause(100);
+				}
+				await new Promise((resolve) => screen.requestVideoFrameCallback(resolve));
+				const canvas = document.createElement('canvas');
+				canvas.width = 1280;
+				canvas.height = 720;
+				const context = canvas.getContext('2d');
+				context.imageSmoothingQuality = 'high';
+				context.drawImage(screen, 0, 0, 1280, 720);
+				player.pauseVideo();
+				const image = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.88));
+				const saved = await fetch(`/frames/${shot.name}.jpg`, { method: 'PUT', body: image });
+				if (!saved.ok) throw new Error(await saved.text());
+			}
+
+			async function work(chosen) {
+				all.disabled = true;
+				stage.hidden = false;
+				stage.scrollIntoView({ block: 'start' });
+				try {
+					await share();
+					await ready();
+					for (const [i, shot] of chosen.entries()) {
+						say(`Capturing ${shot.title}, ${i + 1} of ${chosen.length}`);
+						try {
+							await capture(shot);
+							Object.assign(shot, { done: true, version: Date.now(), problem: undefined });
+						} catch (error) {
+							shot.problem = error.message;
+						}
+						draw();
+					}
+					const missed = chosen.filter((shot) => shot.problem).length;
+					say(missed ? `${missed} didn’t work. Try those again below.` : 'Done. Check the pictures below, then put them on the site.');
+				} catch (error) {
+					say(error.name === 'NotAllowedError' ? 'Nothing was shared, so nothing was captured.' : error.message);
+				}
+				stage.hidden = true;
+				all.disabled = false;
+				window.scrollTo(0, 0);
+			}
+
+			all.onclick = () => work(shots);
+			publish.onclick = async () => {
+				publish.disabled = true;
+				say('Updating the site. This can take a minute.');
+				const result = await fetch('/publish', { method: 'POST' });
+				say(result.ok ? 'The site now shows these frames.' : `The site didn’t update: ${await result.text()}`);
+				publish.disabled = false;
+			};
+			draw();
+		</script>
+	</body>
+</html>

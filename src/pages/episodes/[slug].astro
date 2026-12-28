@@ -1,0 +1,12 @@
+---
+import EpisodePage from '#islands/EpisodePage.svelte';
+import Layout from '#layouts/Layout.astro';
+import { episodeBySlug } from '#lib/content.ts';
+
+const episode = episodeBySlug(Astro.params.slug ?? '');
+if (!episode) return new Response(null, { status: 404 });
+---
+
+<Layout title={episode.short} description={`Clips from ${episode.title}`}>
+	<EpisodePage episode={episode} client:load />
+</Layout>
