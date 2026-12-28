@@ -1,11 +1,11 @@
 <script lang="ts">
 	import type { Picture } from '#lib/stills.ts';
 
-	let { picture, decorative = false, eager = false }: { picture: Picture; decorative?: boolean; eager?: boolean } = $props();
+	let { picture, decorative = false, eager = false, part }: { picture: Picture; decorative?: boolean; eager?: boolean; part?: 'picture' } = $props();
 </script>
 
-<span class={['still', { logo: picture.logo }]}>
-	<img src={picture.src} alt={decorative ? '' : picture.alt} width="1280" height="720" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+<span class={['still inked', { logo: picture.logo }]} data-part={part}>
+	<img src={picture.src} alt={decorative ? '' : picture.alt} width="1280" height="720" loading={eager ? 'eager' : 'lazy'} decoding={eager ? 'sync' : 'async'} />
 </span>
 
 <style>

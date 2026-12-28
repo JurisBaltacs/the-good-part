@@ -1,4 +1,4 @@
-# The Good Part
+# Podcast clips
 
 A clickable prototype of a personal podcast site. Each page holds one clip from one episode, with notes and a discussion.
 

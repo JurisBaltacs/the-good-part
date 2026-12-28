@@ -30,5 +30,5 @@ export function count(n: number, one: string, many = `${one}s`): string {
 }
 
 export function pageTitle(name?: string): string {
-	return name ? `${name} | The Good Part` : 'The Good Part';
+	return name ?? 'Podcast clips worth talking about';
 }

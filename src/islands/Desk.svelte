@@ -106,7 +106,7 @@
 				{/each}
 			</div>
 			{#if checking}
-				<div class="preview"><ClipPlayer bind:this={player} video={episode.youtube} start={draft.start} end={draft.end} title={draft.title} /></div>
+				<ClipPlayer bind:this={player} video={episode.youtube} start={draft.start} end={draft.end} title={draft.title} />
 			{/if}
 			<div class="fields">
 				<div><label class="label" for="title">Title</label><input class="field title" id="title" bind:value={draft.title} maxlength="40" /></div>
@@ -220,10 +220,6 @@
 
 	.nudges button:hover {
 		border-color: var(--ink);
-	}
-
-	.preview {
-		margin-bottom: 20px;
 	}
 
 	.fields {

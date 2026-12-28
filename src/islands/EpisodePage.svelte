@@ -112,6 +112,7 @@
 		}
 
 		.stage > :global(.still) {
+			--corner: 0;
 			order: -1;
 			margin-inline: calc(var(--gutter) * -1 + 1px);
 		}

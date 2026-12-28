@@ -7,6 +7,7 @@ import '#styles/app.css';
 import italic from '@fontsource/eb-garamond/files/eb-garamond-latin-400-italic.woff2?url';
 import regular from '@fontsource/eb-garamond/files/eb-garamond-latin-400-normal.woff2?url';
 import medium from '@fontsource/eb-garamond/files/eb-garamond-latin-500-normal.woff2?url';
+import ClipTransition from '#components/ClipTransition.astro';
 import Footer from '#components/Footer.astro';
 import Header from '#components/Header.astro';
 import { pageTitle } from '#lib/format.ts';
@@ -42,6 +43,7 @@ const { title, description, share, listed = true } = Astro.props;
 		}
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		{[regular, italic, medium].map((font) => <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />)}
+		<ClipTransition />
 		<script is:inline>
 			try {
 				const saved = localStorage.getItem('the-good-part/theme');
@@ -59,6 +61,7 @@ const { title, description, share, listed = true } = Astro.props;
 			<Header />
 			<main id="main"><slot /></main>
 			<Footer />
+			<div id="end"></div>
 		</div>
 	</body>
 </html>

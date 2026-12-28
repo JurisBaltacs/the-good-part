@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onDestroy, type Snippet } from 'svelte';
-	import { clock } from '#lib/format.ts';
-	import { ENDED, PAUSED, PLAYING, UNAVAILABLE_ERRORS, loadYouTube, watchUrl, type YouTubePlayer } from '#lib/youtube.ts';
+	import { BUFFERING, ENDED, PAUSED, PLAYING, UNAVAILABLE_ERRORS, loadYouTube, watchUrl, type YouTubePlayer } from '#lib/youtube.ts';
+	import PlayIcon from './PlayIcon.svelte';
 
 	let {
 		video,
@@ -9,17 +9,24 @@
 		end,
 		title,
 		onunavailable,
+		cover,
 		children
-	}: { video: string; start: number; end: number; title: string; onunavailable?: () => void; children?: Snippet } = $props();
+	}: { video: string; start: number; end: number; title: string; onunavailable?: () => void; cover?: Snippet; children?: Snippet } = $props();
+
+	const AUTOPLAY_GRACE = 4000;
+	const LONGEST_COVER = 12000;
 
 	let holder: HTMLDivElement;
+	let timers: number[] = [];
 	let player: YouTubePlayer | undefined;
 	let stopsAt = 0;
 	let gone = false;
 	let status = $state<'idle' | 'loading' | 'playing' | 'finished' | 'beyond' | 'failed'>('idle');
+	const covering = $derived(status === 'idle' || status === 'loading' || status === 'failed');
 
 	onDestroy(() => {
 		gone = true;
+		timers.forEach(clearTimeout);
 		player?.destroy();
 	});
 
@@ -28,7 +35,10 @@
 		stopsAt = until;
 		if (player) {
 			player.loadVideoById({ videoId: video, startSeconds: from, endSeconds: until });
-			status = 'playing';
+			if (covering) {
+				status = 'loading';
+				revealEventually(player);
+			} else status = 'playing';
 			return;
 		}
 		status = 'loading';
@@ -38,6 +48,19 @@
 		} catch {
 			status = 'failed';
 		}
+	}
+
+	function reveal() {
+		timers.forEach(clearTimeout);
+		if (status === 'loading' || status === 'failed') status = 'playing';
+	}
+
+	function revealEventually(waiting: YouTubePlayer) {
+		timers.forEach(clearTimeout);
+		timers = [
+			window.setTimeout(() => waiting.getPlayerState() !== BUFFERING && reveal(), AUTOPLAY_GRACE),
+			window.setTimeout(reveal, LONGEST_COVER)
+		];
 	}
 
 	function open(YT: Awaited<ReturnType<typeof loadYouTube>>, from: number, until: number): YouTubePlayer {
@@ -50,20 +73,28 @@
 			playerVars: { start: Math.floor(from), end: Math.ceil(until), autoplay: 1, playsinline: 1, rel: 0 },
 			events: {
 				onReady: ({ target }) => {
-					status = 'playing';
 					target.playVideo();
+					revealEventually(target);
 				},
+				onAutoplayBlocked: reveal,
 				onStateChange: ({ data, target }) => {
 					const stoppedAtEnd = data === ENDED || (data === PAUSED && target.getCurrentTime() >= stopsAt - 0.5);
 					if (stoppedAtEnd && status === 'playing') status = 'finished';
-					if (data === PLAYING && status === 'failed') status = 'playing';
+					if (data === PLAYING) reveal();
 				},
 				onError: ({ data }) => {
+					timers.forEach(clearTimeout);
 					if (UNAVAILABLE_ERRORS.includes(data) && onunavailable) onunavailable();
 					else status = 'failed';
 				}
 			}
 		});
+	}
+
+	function playHere(event: MouseEvent) {
+		if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+		event.preventDefault();
+		play();
 	}
 
 	function keepListening() {
@@ -72,17 +103,21 @@
 	}
 </script>
 
-<div class="screen" role="group" aria-label="Video player: {title}">
-	{@render children?.()}
+<div class="screen inked" data-part="picture" role="group" aria-label="Video player: {title}">
+	{#if cover}
+		<a class={['cover', { covering }]} href={watchUrl(video, start)} aria-label="Play the clip" onclick={playHere} inert={status !== 'idle' && status !== 'failed'}>
+			{@render cover()}
+			<span class="icon"><PlayIcon loading={status === 'loading'} /></span>
+		</a>
+	{/if}
 	<div class="video" bind:this={holder}></div>
 </div>
+{@render children?.()}
 <p class="status" aria-live="polite">
 	{#if status === 'loading'}
 		<span>Loading the clip.</span>
-	{:else if status === 'playing'}
-		<span>The clip runs from {clock(start)} to {clock(end)}.</span>
 	{:else if status === 'finished'}
-		<span>That’s the end of the clip.</span>
+		<span class="ended">That’s the end of the clip.</span>
 		<button class="text-button" type="button" onclick={() => play()}>Play it again</button>
 		<button class="text-button" type="button" onclick={keepListening}>Keep listening</button>
 	{:else if status === 'beyond'}
@@ -100,6 +135,44 @@
 		background: #12100c;
 	}
 
+	.cover,
+	.cover > :global(.still),
+	.video,
+	.video :global(iframe) {
+		border-radius: inherit;
+	}
+
+	.cover > :global(.still) {
+		box-shadow: none;
+	}
+
+	.cover {
+		display: block;
+	}
+
+	.covering {
+		position: relative;
+		z-index: 1;
+	}
+
+	.cover:focus-visible {
+		outline-offset: 4px;
+	}
+
+	.icon {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: clamp(64px, 11.5%, 92px);
+		translate: -50% -50%;
+		filter: drop-shadow(0 2px 5px rgb(20 12 4 / 0.45));
+		transition: scale 0.25s ease;
+	}
+
+	.cover:hover .icon {
+		scale: 1.07;
+	}
+
 	.video :global(iframe) {
 		position: absolute;
 		inset: 0;
@@ -113,13 +186,15 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0 20px;
-		min-height: 44px;
-		margin-top: 6px;
+		min-height: 42px;
+		margin-top: 4px;
 		font-style: italic;
 	}
 
-	.status:empty {
-		min-height: 0;
-		margin: 0;
+	@media (max-width: 480px) {
+		.ended {
+			position: absolute;
+			clip-path: inset(50%);
+		}
 	}
 </style>

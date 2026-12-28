@@ -10,7 +10,6 @@ function here(href: string): boolean {
 ---
 
 <header class="sheet">
-	{pathname !== '/' && <a class="wordmark washed" href="/">The Good Part</a>}
 	<nav aria-label="Main">
 		{pageLinks.map(({ href, label }) => <a href={href} aria-current={here(href) ? 'page' : undefined}>{label}</a>)}
 	</nav>
@@ -26,14 +25,6 @@ function here(href: string): boolean {
 		gap: 4px 32px;
 		width: 100%;
 		padding-block: 22px 14px;
-	}
-
-	.wordmark {
-		font-size: 25px;
-		font-weight: 500;
-		letter-spacing: 0;
-		text-decoration: none;
-		background-size: 300px 130px;
 	}
 
 	nav {

@@ -1,0 +1,82 @@
+<link rel="expect" href="#end" blocking="render" />
+<script is:inline>
+	(() => {
+		const NAMES = { picture: 'clip-picture', title: 'clip-title', subtitle: 'clip-subtitle' };
+		const KEY = 'the-good-part/leaving';
+		let clicked;
+
+		const pathOf = (url) => (url ? new URL(url, location.href).pathname.replace(/\/$/, '') : undefined);
+		const clipAt = (path) => path?.match(/^\/clips\/([^/]+)$/)?.[1];
+		const here = () => pathOf(location.href);
+		const cardsOf = (slug) => [...document.querySelectorAll(`[data-clip="${CSS.escape(slug)}"]`)];
+
+		function onScreen(element) {
+			const { top, bottom, height } = element.getBoundingClientRect();
+			return height > 0 && bottom > 0 && top < innerHeight;
+		}
+
+		function remembered() {
+			try {
+				return JSON.parse(sessionStorage.getItem(KEY)) ?? {};
+			} catch {
+				return {};
+			}
+		}
+
+		function remember(value) {
+			try {
+				sessionStorage.setItem(KEY, JSON.stringify(value));
+			} catch {}
+		}
+
+		function clear() {
+			for (const element of document.querySelectorAll('[data-moving]')) {
+				element.style.viewTransitionName = '';
+				element.removeAttribute('data-moving');
+			}
+		}
+
+		function mark(scope) {
+			clear();
+			for (const [part, name] of Object.entries(NAMES)) {
+				const element = scope?.querySelector(`[data-part="${part}"]`);
+				if (!element) continue;
+				element.style.viewTransitionName = name;
+				element.dataset.moving = '';
+			}
+		}
+
+		addEventListener('click', (event) => (clicked = event.target.closest?.('a[href]')), true);
+
+		addEventListener('pageswap', (event) => {
+			const to = pathOf(event.activation?.entry?.url ?? clicked?.href);
+			const from = here();
+			const opening = clipAt(to);
+			const leaving = clipAt(from);
+			const before = remembered();
+			const cards = opening && !leaving ? cardsOf(opening) : [];
+			const card = cards.find((candidate) => candidate.contains(clicked)) ?? cards.find(onScreen);
+			remember({ from, list: opening && !leaving ? from : before.list, index: opening && !leaving ? cards.indexOf(card) : before.index });
+			if (!event.viewTransition) return;
+			if (Boolean(opening) === Boolean(leaving)) return event.viewTransition.skipTransition();
+			mark(opening ? card : document.querySelector('main'));
+		});
+
+		addEventListener('pagereveal', (event) => {
+			clicked = undefined;
+			clear();
+			if (!event.viewTransition) return;
+			const { from: stored, list, index } = remembered();
+			const leaving = clipAt(pathOf(window.navigation?.activation?.from?.url) ?? stored);
+			const opening = clipAt(here());
+			if (Boolean(opening) === Boolean(leaving)) return event.viewTransition.skipTransition();
+			if (opening) mark(document.querySelector('main'));
+			else {
+				const cards = cardsOf(leaving);
+				const same = list === here() ? cards[index] : undefined;
+				mark(same && onScreen(same) ? same : cards.find(onScreen));
+			}
+			event.viewTransition.finished.finally(clear);
+		});
+	})();
+</script>

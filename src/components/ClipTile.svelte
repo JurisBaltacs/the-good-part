@@ -16,11 +16,10 @@
 </script>
 
 <li>
-	<article>
-		<div class="figure"><Still picture={pictureOf(clip)} decorative /></div>
-		<p class="plate-no quiet">Plate {String(clip.plate).padStart(2, '0')}</p>
-		<h3><a class="washed" href="/clips/{clip.slug}">{clip.title}</a></h3>
-		<p class="who">{clip.subtitle}</p>
+	<article data-clip={clip.slug}>
+		<div class="figure"><Still picture={pictureOf(clip)} decorative part="picture" /></div>
+		<h3 data-part="title"><a class="washed" href="/clips/{clip.slug}">{clip.title}</a></h3>
+		<p class="who" data-part="subtitle">{clip.subtitle}</p>
 		<div class="foot">
 			<ClipScale {episode} clips={[clip]} />
 			<p class="meta">
@@ -46,14 +45,10 @@
 		padding: 20px clamp(18px, 2vw, 28px) 24px;
 	}
 
-	.plate-no {
-		margin: 12px 0 4px;
-	}
-
 	h3 {
 		font-size: 33px;
 		line-height: 0.95;
-		margin-top: 2px;
+		margin-top: 14px;
 	}
 
 	h3 a {
@@ -120,11 +115,8 @@
 			padding-top: 4px;
 		}
 
-		.plate-no {
-			margin: 0 0 2px;
-		}
-
 		h3 {
+			margin-top: 0;
 			font-size: 27px;
 		}
 

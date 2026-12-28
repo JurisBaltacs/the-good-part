@@ -1,14 +1,12 @@
 <script lang="ts">
 	import { episodeOf, podcastOf } from '#lib/content.ts';
-	import { clock, length } from '#lib/format.ts';
+	import { length } from '#lib/format.ts';
 	import { useLibrary } from '#lib/library.svelte.ts';
 	import { logoOf, pictureOf } from '#lib/stills.ts';
 	import type { Clip } from '#lib/types.ts';
-	import { watchUrl } from '#lib/youtube.ts';
 	import ClipPlayer from './ClipPlayer.svelte';
 	import Discussion from './Discussion.svelte';
 	import EpisodeRuler from './EpisodeRuler.svelte';
-	import PlayButton from './PlayButton.svelte';
 	import Rule from './Rule.svelte';
 	import Still from './Still.svelte';
 	import TopicList from './TopicList.svelte';
@@ -17,12 +15,9 @@
 	const library = useLibrary();
 
 	const episode = $derived(episodeOf(clip));
-	const podcast = $derived(podcastOf(episode));
 	const siblings = $derived(library.clipsFrom(episode.slug));
 	const picture = $derived(logo ? logoOf(clip) : pictureOf(clip));
 
-	let player = $state<ReturnType<typeof ClipPlayer>>();
-	let playing = $state(false);
 	let unavailable = $state(false);
 	const gone = $derived(unavailable || clip.removed || removed);
 
@@ -39,50 +34,40 @@
 		return groups.slice(0, 2);
 	});
 
-	function play(event: MouseEvent) {
-		if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-		event.preventDefault();
-		playing = true;
-		player?.play();
-	}
-
 	function discard() {
 		library.remove(clip.slug);
 		location.assign('/');
 	}
 </script>
 
+{#snippet facts()}
+	<ul class="facts">
+		<li>{length(clip.end - clip.start)}</li>
+		{#if clip.topics.length > 0}<li>Filed under <TopicList topics={clip.topics} /></li>{/if}
+	</ul>
+{/snippet}
+
 <div class="sheet">
 	<div class="plate">
 		<div class="main">
-			<h1 class="washed display">{clip.title}</h1>
-			<p class="sub">{clip.subtitle}</p>
+			<h1 class="washed display" data-part="title">{clip.title}</h1>
+			<p class="sub" data-part="subtitle">{clip.subtitle}</p>
 			<Rule />
 			<div class="stage">
 				{#if gone}
-					<div class="gone">
+					<div class="gone" data-part="picture">
 						<p class="fig">This clip is no longer available<span>The episode was taken down or its owner asked for the clip to be removed. The notes and the discussion are still open.</span></p>
 					</div>
+					{@render facts()}
 				{:else}
-					<ClipPlayer bind:this={player} video={episode.youtube} start={clip.start} end={clip.end} title="{clip.title}, {episode.title}" onunavailable={() => (unavailable = true)}>
-						<a class="opening" href={watchUrl(episode.youtube, clip.start)} onclick={play} tabindex="-1" inert={playing}><Still {picture} eager /></a>
+					<ClipPlayer video={episode.youtube} start={clip.start} end={clip.end} title="{clip.title}, {episode.title}" onunavailable={() => (unavailable = true)}>
+						{#snippet cover()}<Still {picture} eager />{/snippet}
+						{@render facts()}
 					</ClipPlayer>
-				{/if}
-				<div class="notes">
-					<p>From <a href="/episodes/{episode.slug}">{episode.short}</a>, an episode of {podcast.title}.</p>
-					<p>{length(clip.end - clip.start)}, in&nbsp;{podcast.language}.</p>
-					<p>Filed under <TopicList topics={clip.topics} />.</p>
-				</div>
-				{#if !playing && !gone}
-					<div class="action">
-						<PlayButton href={watchUrl(episode.youtube, clip.start)} onclick={play}>Play the clip</PlayButton>
-					</div>
 				{/if}
 			</div>
 		</div>
 		<aside>
-			<p class="plate-no">Plate {String(clip.plate).padStart(2, '0')}</p>
-			<p class="fig">Place in the episode<span>{clock(clip.start)} to {clock(clip.end)}</span></p>
 			<EpisodeRuler {episode} clips={siblings} current={clip.slug} />
 		</aside>
 	</div>
@@ -131,8 +116,21 @@
 <style>
 	.plate {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) 300px;
-		margin-top: 20px;
+		grid-template-columns: min(100% - 300px, max(480px, (100svh - 236px) * 16 / 9)) minmax(0, 1fr);
+		margin-top: 8px;
+	}
+
+	h1 {
+		font-size: clamp(38px, 4.2vw, 54px);
+	}
+
+	.sub {
+		margin-top: 6px;
+		font-size: clamp(21px, 1.9vw, 25px);
+	}
+
+	.main > :global(svg) {
+		margin-top: 12px;
 	}
 
 	aside {
@@ -141,67 +139,28 @@
 		border-left: 1px solid var(--line);
 	}
 
-	aside .fig {
-		margin: 26px 0 14px;
-	}
-
-	.main {
-		display: flex;
-		flex-direction: column;
-	}
-
 	.stage {
-		flex: 1;
-		display: grid;
-		grid-template: auto 1fr / 212px minmax(0, 1fr);
-		align-items: start;
-		column-gap: 20px;
-		padding-top: 30px;
+		margin-top: 20px;
 	}
 
-	.stage > :global(.screen),
-	.gone {
-		grid-area: 1 / 2 / span 2;
+	.stage > :global(.status) {
+		margin-bottom: -24px;
 	}
 
-	.notes {
-		grid-area: 1 / 1;
+	.facts {
+		display: flex;
+		flex-wrap: wrap;
+		row-gap: 6px;
+		margin: 16px -20px 0 -21px;
 		font-style: italic;
 		font-size: 20px;
 		line-height: 1.36;
+		clip-path: inset(-6px -6px -6px 21px);
 	}
 
-	.notes p + p {
-		margin-top: 16px;
-		padding-top: 16px;
-		background: linear-gradient(var(--line), var(--line)) 0 0 / 60px 1px no-repeat;
-	}
-
-	.action,
-	.stage > :global(.status) {
-		grid-area: 2 / 1;
-	}
-
-	.action,
-	.stage > :global(.status:not(:empty)) {
-		align-content: start;
-		min-height: 82px;
-		margin-top: 28px;
-	}
-
-	.stage > :global(.status) {
-		line-height: 1.36;
-	}
-
-	.stage > :global(.status:not(:empty)) {
-		min-height: 94px;
-		margin-top: 16px;
-		padding-top: 12px;
-		background: linear-gradient(var(--line), var(--line)) 0 0 / 60px 1px no-repeat;
-	}
-
-	.stage > :global(.status .text-button) {
-		padding-block: 1px;
+	.facts li {
+		padding-inline: 20px;
+		border-left: 1px solid var(--line);
 	}
 
 	.gone {
@@ -318,14 +277,6 @@
 			border-width: 1px 0 0;
 		}
 
-		aside .fig {
-			margin-top: 4px;
-		}
-
-		aside .plate-no {
-			float: right;
-		}
-
 		.below {
 			grid-template-columns: 1fr;
 			gap: 44px;
@@ -334,40 +285,17 @@
 
 	@media (max-width: 620px) {
 		.stage {
-			grid-template: none / minmax(0, 1fr);
-			padding-top: 20px;
+			margin-top: 20px;
 		}
 
 		.stage > :global(.screen),
 		.gone {
-			grid-area: auto;
+			--corner: 0;
 			margin-inline: calc(var(--gutter) * -1 + 1px);
 		}
 
-		.notes {
-			grid-area: auto;
-			order: 1;
-		}
-
-		.action,
-		.stage > :global(.status) {
-			grid-area: auto;
-		}
-
-		.action,
-		.stage > :global(.status:not(:empty)) {
-			min-height: 84px;
-			margin: 18px 0 8px;
-			padding: 0;
-			background: none;
-		}
-
-		.stage > :global(.status .text-button) {
-			padding-block: 8px;
-		}
-
-		.gone + .notes {
-			margin-top: 22px;
+		.facts {
+			font-size: 19px;
 		}
 	}
 </style>

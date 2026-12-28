@@ -22,6 +22,7 @@
 			.map((other) => ({ ...other, shared: other.clips.filter((clip) => topic?.clips.some((c) => c.slug === clip.slug)).length }))
 			.filter((other) => other.shared > 0)
 			.sort((a, b) => b.shared - a.shared)
+			.slice(0, 6)
 	);
 
 	$effect(() => {
@@ -36,8 +37,8 @@
 		<Rule />
 		{#if alongside.length > 0}
 			<p class="alongside">
-				Narrow it to clips that are also about
-				{#each alongside as other, i (other.slug)}{i === 0 ? '' : i === alongside.length - 1 ? ' or ' : ', '}<a href="/?topic={topic.slug}&topic={other.slug}#clips">{other.name.toLowerCase()}</a>{/each}.
+				Often filed together with
+				{#each alongside as other, i (other.slug)}{i === 0 ? '' : i === alongside.length - 1 ? ' and ' : ', '}<a href="/topics/{other.slug}">{other.name.toLowerCase()}</a>{/each}.
 			</p>
 		{/if}
 		{#each byEpisode as { episode, clips } (episode.slug)}

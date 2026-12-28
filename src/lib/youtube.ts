@@ -4,6 +4,7 @@ export interface YouTubePlayer {
 	playVideo(): void;
 	pauseVideo(): void;
 	getCurrentTime(): number;
+	getPlayerState(): number;
 	destroy(): void;
 }
 
@@ -19,6 +20,7 @@ interface YouTubeApi {
 			events: {
 				onReady?: (event: { target: YouTubePlayer }) => void;
 				onStateChange?: (event: { data: number; target: YouTubePlayer }) => void;
+				onAutoplayBlocked?: () => void;
 				onError?: (event: { data: number }) => void;
 			};
 		}
@@ -35,6 +37,7 @@ declare global {
 export const ENDED = 0;
 export const PLAYING = 1;
 export const PAUSED = 2;
+export const BUFFERING = 3;
 export const UNAVAILABLE_ERRORS = [100, 101, 150];
 
 let loading: Promise<YouTubeApi> | undefined;

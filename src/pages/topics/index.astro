@@ -6,9 +6,9 @@ import Layout from '#layouts/Layout.astro';
 export const prerender = true;
 ---
 
-<Layout title="Topics" description="Every clip on The Good Part, indexed by topic.">
+<Layout title="Topics" description="Every topic the clips are about, from A to Z.">
 	<div class="sheet">
-		<Heading title="Topics" subtitle="An index of every clip by what it’s about" />
+		<Heading title="Topics" subtitle="Everything the clips are about, from A to Z" />
 		<TopicIndex client:load />
 	</div>
 </Layout>
