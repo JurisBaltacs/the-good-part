@@ -1,12 +1,12 @@
 <script lang="ts">
 	import ClipGrid from '#components/ClipGrid.svelte';
 	import Rule from '#components/Rule.svelte';
-	import { count } from '#lib/format.ts';
 	import { openLibrary } from '#lib/library.svelte.ts';
 	import type { Catalogue } from '#lib/types.ts';
 
 	let { catalogue, slug }: { catalogue: Catalogue; slug: string } = $props();
 	const library = openLibrary(() => catalogue);
+	const { t, count, href } = library;
 	const topic = $derived(library.topic(slug)!);
 
 	const byEpisode = $derived(
@@ -27,17 +27,17 @@
 
 <div class="sheet">
 	<h1 class="washed display">{topic.name}</h1>
-	<p class="sub">{count(topic.clips.length, 'clip')} from {count(byEpisode.length, 'episode')}</p>
+	<p class="sub">{count(topic.clips.length, 'clip')} {t('topic.from')} {count(byEpisode.length, 'fromEpisode')}</p>
 	<Rule />
 	{#if alongside.length > 0}
 		<p class="alongside">
-			Often filed together with
-			{#each alongside as other, i (other.slug)}{i === 0 ? '' : i === alongside.length - 1 ? ' and ' : ', '}<a href="/topics/{other.slug}">{other.name.toLowerCase()}</a>{/each}.
+			{t('topic.alongside')}
+			{#each alongside as other, i (other.slug)}{i === 0 ? '' : i === alongside.length - 1 ? ` ${t('list.and')} ` : ', '}<a href={href(`/topics/${other.slug}`)}>{other.name.toLowerCase()}</a>{/each}.
 		</p>
 	{/if}
 	{#each byEpisode as { episode, clips } (episode.slug)}
 		<section>
-			<h2><a href="/episodes/{episode.slug}">{episode.short}</a><span>{episode.podcast.title}</span></h2>
+			<h2><a href={href(`/episodes/${episode.slug}`)}>{episode.short}</a><span>{episode.podcast.title}</span></h2>
 			<ClipGrid {clips} />
 		</section>
 	{/each}

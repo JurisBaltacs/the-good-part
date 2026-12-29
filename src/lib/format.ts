@@ -1,3 +1,5 @@
+import type { Lang } from '#i18n/editions.ts';
+
 export function clock(seconds: number): string {
 	const s = Math.max(0, Math.round(seconds));
 	const h = Math.floor(s / 3600);
@@ -12,8 +14,10 @@ export function length(seconds: number): string {
 	return s === 0 ? `${m} min` : `${m} min ${s} s`;
 }
 
-export function longDate(iso: string): string {
-	return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso)).replaceAll(' ', '\u00a0');
+export const locales: Record<Lang, string> = { en: 'en-GB', lv: 'lv-LV' };
+
+export function longDate(iso: string, lang: Lang): string {
+	return new Intl.DateTimeFormat(locales[lang], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso)).replaceAll(' ', '\u00a0');
 }
 
 export function slugify(text: string): string {
@@ -23,12 +27,4 @@ export function slugify(text: string): string {
 		.toLowerCase()
 		.replace(/[^a-z0-9]+/g, '-')
 		.replace(/^-|-$/g, '');
-}
-
-export function count(n: number, one: string, many = `${one}s`): string {
-	return `${n} ${n === 1 ? one : many}`;
-}
-
-export function pageTitle(name?: string): string {
-	return name ?? 'Podcast details';
 }

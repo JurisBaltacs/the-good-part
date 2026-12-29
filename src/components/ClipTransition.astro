@@ -6,7 +6,7 @@
 		const GLIDE = { duration: 300, easing: 'cubic-bezier(0.2, 0, 0, 1)' };
 		let clicked;
 
-		const clipAt = (path) => path?.match(/^\/clips\/([^/]+)\/?$/)?.[1];
+		const clipAt = (path) => path?.match(/^\/(?:lat|eng|all)\/clips\/([^/]+)\/?$/)?.[1];
 		const cardsOf = (slug) => [...document.querySelectorAll(`[data-clip="${CSS.escape(slug)}"]`)];
 
 		function onScreen(element) {

@@ -2,14 +2,18 @@
 import Heading from '#components/Heading.astro';
 import EpisodeList from '#islands/EpisodeList.svelte';
 import Layout from '#layouts/Layout.astro';
+import { langOf } from '#i18n/editions.ts';
+import { t } from '#i18n/ui.ts';
 import { loadCatalogue } from '#lib/server/clips.ts';
 
-const catalogue = await loadCatalogue();
+const { edition } = Astro.locals;
+const lang = langOf(edition);
+const catalogue = await loadCatalogue(edition);
 ---
 
-<Layout title="Episodes" description="Every episode with a clip here.">
+<Layout title={t('nav.episodes', lang)} description={t('episodes.description', lang)}>
 	<div class="sheet">
-		<Heading title="Episodes" subtitle="Where the clips come from, and where in the episode they sit" />
+		<Heading title={t('nav.episodes', lang)} subtitle={t('episodes.subtitle', lang)} />
 		<EpisodeList catalogue={catalogue} client:load />
 	</div>
 </Layout>

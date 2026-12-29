@@ -1,3 +1,5 @@
+import type { Edition } from '#i18n/editions.ts';
+
 export interface Podcast {
 	slug: string;
 	title: string;
@@ -40,14 +42,18 @@ export interface Notes {
 	points: string[];
 }
 
+export type ClipText = Pick<Clip, 'title' | 'subtitle'> & Notes;
+
 export type EpisodeRecord = Omit<Episode, 'podcast'> & { podcast: string };
 export type ClipRecord = Omit<Clip, 'episode'> & { episode: string };
-export type Draft = Omit<ClipRecord, 'slug' | 'removed' | 'comments'> & Notes;
+export type Draft = Omit<ClipRecord, 'slug' | 'removed' | 'comments'> & Notes & { latvian?: ClipText };
 
 export interface Catalogue {
+	edition: Edition;
 	podcasts: Podcast[];
 	episodes: EpisodeRecord[];
 	clips: ClipRecord[];
+	latvianTopics: Record<string, string>;
 }
 
 export const reactions = ['agree', 'disagree', 'new'] as const;

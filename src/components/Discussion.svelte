@@ -1,16 +1,20 @@
 <script lang="ts">
 	import { actions } from 'astro:actions';
 	import { untrack } from 'svelte';
+	import { problemText } from '#i18n/ui.ts';
+	import { locales } from '#lib/format.ts';
+	import { useLibrary } from '#lib/library.svelte.ts';
 	import { redrawPagesAhead } from '#lib/pages.ts';
 	import type { Comment, Reaction } from '#lib/types.ts';
 	import CommentForm from './CommentForm.svelte';
 
 	let { clip, comments: loaded, owner }: { clip: string; comments: Comment[]; owner: boolean } = $props();
 
+	const { t, lang } = useLibrary();
 	const labels: { key: Reaction; label: string }[] = [
-		{ key: 'agree', label: 'Agree' },
-		{ key: 'disagree', label: 'Disagree' },
-		{ key: 'new', label: 'New to me' }
+		{ key: 'agree', label: t('discussion.agree') },
+		{ key: 'disagree', label: t('discussion.disagree') },
+		{ key: 'new', label: t('discussion.new') }
 	];
 
 	let replyingTo = $state<string>();
@@ -19,7 +23,7 @@
 	const threads = $derived(comments.filter((comment) => !comment.parent));
 
 	function when(time: number): string {
-		return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(time);
+		return new Intl.DateTimeFormat(locales[lang], { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(time);
 	}
 
 	function toggle(comment: Comment, reaction: Reaction) {
@@ -34,15 +38,15 @@
 		const { error } = await actions.react({ comment: comment.id, reaction, on: toggle(comment, reaction) });
 		if (!error) return;
 		toggle(comment, reaction);
-		problem = { comment: comment.id, message: error.message };
+		problem = { comment: comment.id, message: problemText(error.code, lang) };
 	}
 
 	async function remove(comment: Comment) {
-		if (!confirm(comment.parent ? 'Delete this reply?' : 'Delete this comment and its replies?')) return;
+		if (!confirm(t(comment.parent ? 'discussion.confirmReply' : 'discussion.confirmComment'))) return;
 		problem = undefined;
 		const { error } = await actions.deleteComment({ comment: comment.id });
 		if (error) {
-			problem = { comment: comment.id, message: error.message };
+			problem = { comment: comment.id, message: problemText(error.code, lang) };
 			return;
 		}
 		comments = comments.filter(({ id, parent }) => id !== comment.id && parent !== comment.id);
@@ -53,7 +57,7 @@
 {#snippet entry(comment: Comment, thread: string)}
 	<article class="comment">
 		<p class="by">
-			{comment.name || 'Anonymous'}<span>, {when(comment.createdAt)}</span>
+			{comment.name || t('discussion.anonymous')}<span>, {when(comment.createdAt)}</span>
 		</p>
 		<p class="text">{comment.text}</p>
 		<div class="actions">
@@ -64,8 +68,8 @@
 					{label}{#if total > 0}&nbsp;<b>{total}</b>{/if}
 				</button>
 			{/each}
-			<button class="reply" aria-expanded={replyingTo === comment.id} onclick={() => (replyingTo = replyingTo === comment.id ? undefined : comment.id)}>Reply</button>
-			{#if owner}<button onclick={() => remove(comment)}>Delete</button>{/if}
+			<button class="reply" aria-expanded={replyingTo === comment.id} onclick={() => (replyingTo = replyingTo === comment.id ? undefined : comment.id)}>{t('discussion.reply')}</button>
+			{#if owner}<button onclick={() => remove(comment)}>{t('discussion.delete')}</button>{/if}
 		</div>
 		{#if problem?.comment === comment.id}<p class="by" role="alert">{problem.message}</p>{/if}
 		{#if replyingTo === comment.id}
@@ -75,9 +79,9 @@
 {/snippet}
 
 <section aria-labelledby="discussion">
-	<h2 id="discussion">Discussion</h2>
+	<h2 id="discussion">{t('discussion.title')}</h2>
 	{#if threads.length === 0}
-		<p class="empty">Nobody has said anything about this one yet. What did you make of it?</p>
+		<p class="empty">{t('discussion.empty')}</p>
 	{/if}
 	<ol>
 		{#each threads as thread (thread.id)}

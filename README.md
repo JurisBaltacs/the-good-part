@@ -33,6 +33,22 @@ The middle step is only needed when there's a new file in `migrations/`. Sign in
 
 Anyone can comment without an account. A random ID in a cookie remembers which reactions are theirs. Limits per address, set in `cloudflare.config.ts`, slow down floods of comments, reactions and password guesses.
 
+## Languages
+
+The selector in the menu picks an edition, and the address says which one is open:
+
+- `/lat/...`: Latvian text, Latvian clips
+- `/eng/...`: English text, English clips
+- `/all/...`: English text, all clips
+
+An address without a prefix redirects to `/all`, so older links keep working. `/new` has no prefix.
+
+`src/middleware.ts` takes the prefix off and sets `Astro.locals.edition`. A clip, episode or topic that an edition doesn't have returns 404 there. The selector then links to the closest list instead.
+
+Every fixed text is in `src/i18n/ui.ts`, in both languages. Clips and episodes carry their Latvian text in a `latvian` column, and `latvian_topics` holds the Latvian topic names. `/new` asks for these when you publish a clip in Latvian. `/new` itself is always in English.
+
+The extended font file is declared again in `src/styles/app.css`. Without that, browsers build ā, ē and ī from the basic file and put the macron in the wrong place.
+
 ## Speed
 
 `src/components/InstantPages.astro` tells the browser to draw the menu's pages in the background, and any other page when its link is pointed at. It also fetches the clips that are on screen. A click then only reveals the page. Browsers without speculation rules fetch the page ahead instead. For that, `src/middleware.ts` lets a visitor's own browser reuse a page for 60 seconds. Every change a visitor makes sets a cookie that makes their stored pages unusable.
@@ -44,6 +60,7 @@ After changing something a visitor can see, call `forgetCachedPages()` on the se
 - `cloudflare.config.ts`: the Worker, its database and its limits
 - `migrations/`: the database tables and the first nine clips
 - `src/actions/`: everything a visitor or the owner can change
+- `src/i18n/`: the editions, their addresses and every fixed text
 - `src/lib/server/`: database queries, cookies and the owner's sign-in
 - `src/pages/`: one Astro file per address
 - `src/layouts/Layout.astro`: the frame, header, footer and share tags of every page
@@ -56,7 +73,7 @@ After changing something a visitor can see, call `forgetCachedPages()` on the se
 - `src/lib/frames/`: opening frames, one JPEG per clip
 - `src/styles/app.css`: colours, type and paper textures for both themes
 - `public/logos/`: podcast artwork
-- `public/microphone/`: the drawing on the home page
+- `public/microphone/`: the drawing in the menu and on the about page
 
 A clip's topics are names listed on the clip. Topic pages come from those names.
 

@@ -1,27 +1,30 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { count } from '#lib/format.ts';
+	import type { Lang } from '#i18n/editions.ts';
 	import { openLibrary, type Topic } from '#lib/library.svelte.ts';
 	import type { Catalogue } from '#lib/types.ts';
 
 	let { catalogue }: { catalogue: Catalogue } = $props();
 
-	const ALPHABET = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+	const ALPHABETS: Record<Lang, string[]> = { en: [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'], lv: [...'ABCČDEFGĢHIJKĶLĻMNŅOPRSŠTUVZŽ'] };
+	const LONG_VOWELS: Record<string, string> = { Ā: 'A', Ē: 'E', Ī: 'I', Ū: 'U' };
 	const NUMBERS = '0–9';
 
 	const library = openLibrary(() => catalogue);
+	const { t, count, href, lang } = library;
+	const alphabet = ALPHABETS[lang];
 	let wanted = $state('');
 
 	const groups = $derived.by(() => {
 		const found = new Map<string, Topic[]>();
-		for (const topic of library.topics.toSorted((a, b) => a.slug.localeCompare(b.slug))) {
-			const first = topic.slug[0].toUpperCase();
-			const letter = ALPHABET.includes(first) ? first : NUMBERS;
+		for (const topic of library.topics) {
+			const first = topic.name[0].toUpperCase();
+			const letter = [first, LONG_VOWELS[first], topic.slug[0].toUpperCase()].find((candidate) => alphabet.includes(candidate)) ?? NUMBERS;
 			found.set(letter, [...(found.get(letter) ?? []), topic]);
 		}
 		return found;
 	});
-	const letters = $derived(groups.has(NUMBERS) ? [NUMBERS, ...ALPHABET] : ALPHABET);
+	const letters = $derived(groups.has(NUMBERS) ? [NUMBERS, ...alphabet] : alphabet);
 	const chosen = $derived(groups.has(wanted) ? wanted : '');
 	const shown = $derived([...groups].filter(([letter]) => !chosen || letter === chosen));
 
@@ -38,11 +41,11 @@
 </script>
 
 <div class="index">
-	<nav aria-label="Topics by first letter">
-		<a class="all" href="/topics" onclick={(event) => choose(event, '')} aria-current={chosen ? undefined : 'true'}>All</a>
+	<nav aria-label={t('topics.byLetter')}>
+		<a class="all" href={href('/topics')} onclick={(event) => choose(event, '')} aria-current={chosen ? undefined : 'true'}>{t('topics.all')}</a>
 		{#each letters as letter (letter)}
 			{#if groups.has(letter)}
-				<a href="/topics?letter={encodeURIComponent(letter)}" onclick={(event) => choose(event, letter)} aria-current={chosen === letter ? 'true' : undefined}>{letter}</a>
+				<a href="{href('/topics')}?letter={encodeURIComponent(letter)}" onclick={(event) => choose(event, letter)} aria-current={chosen === letter ? 'true' : undefined}>{letter}</a>
 			{:else}
 				<span aria-hidden="true">{letter}</span>
 			{/if}
@@ -50,11 +53,11 @@
 	</nav>
 	<div class={['topics', { one: chosen }]}>
 		{#each shown as [letter, topics] (letter)}
-			<section aria-label="Topics under {letter}">
+			<section aria-label={t('topics.under', { letter })}>
 				{#if !chosen}<h2>{letter}</h2>{/if}
 				<ul>
 					{#each topics as topic (topic.slug)}
-						<li><a href="/topics/{topic.slug}">{topic.name}</a> <span class="count" aria-label={count(topic.clips.length, 'clip')}>{topic.clips.length}</span></li>
+						<li><a href={href(`/topics/${topic.slug}`)}>{topic.name}</a> <span class="count" aria-label={count(topic.clips.length, 'clip')}>{topic.clips.length}</span></li>
 					{/each}
 				</ul>
 			</section>

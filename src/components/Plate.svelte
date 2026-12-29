@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { actions } from 'astro:actions';
-	import { length } from '#lib/format.ts';
+	import { problemText } from '#i18n/ui.ts';
+	import { length, slugify } from '#lib/format.ts';
 	import { useLibrary } from '#lib/library.svelte.ts';
 	import { logoOf, pictureOf } from '#lib/stills.ts';
 	import type { Clip, Comment, Notes } from '#lib/types.ts';
@@ -22,11 +23,12 @@
 
 	let { clip, notes, comments, owner, logo, removed }: Props = $props();
 	const library = useLibrary();
+	const { t, href, lang } = library;
 
 	const episode = $derived(clip.episode);
 	const siblings = $derived(library.clipsFrom(episode.slug));
 	const others = $derived(siblings.filter((sibling) => sibling.slug !== clip.slug));
-	const picture = $derived(logo ? logoOf(clip) : pictureOf(clip));
+	const picture = $derived(logo ? logoOf(episode.podcast) : pictureOf(clip, lang));
 
 	let unavailable = $state(false);
 	const gone = $derived(unavailable || clip.removed || removed);
@@ -35,7 +37,7 @@
 		const listed = new Set(siblings.map((sibling) => sibling.slug));
 		const groups = [];
 		for (const name of clip.topics) {
-			const topic = library.topics.find((candidate) => candidate.name === name);
+			const topic = library.topic(slugify(name));
 			const clips = topic?.clips.filter((candidate) => !listed.has(candidate.slug)).slice(0, 3) ?? [];
 			if (!topic || clips.length === 0) continue;
 			for (const { slug } of clips) listed.add(slug);
@@ -47,17 +49,17 @@
 	let problem = $state('');
 
 	async function discard() {
-		if (!confirm('Delete this clip and its whole discussion? This can’t be undone.')) return;
+		if (!confirm(t('clip.confirmDelete'))) return;
 		const { error } = await actions.deleteClip({ clip: clip.slug });
-		if (error) problem = error.message;
-		else location.assign('/');
+		if (error) problem = problemText(error.code, lang);
+		else location.assign(href('/'));
 	}
 </script>
 
 {#snippet facts()}
 	<ul class="facts">
 		<li>{length(clip.end - clip.start)}</li>
-		{#if clip.topics.length > 0}<li>Filed under <TopicList topics={clip.topics} /></li>{/if}
+		{#if clip.topics.length > 0}<li>{t('clip.topics')} <TopicList topics={clip.topics} /></li>{/if}
 	</ul>
 {/snippet}
 
@@ -70,7 +72,7 @@
 			<div class="stage">
 				{#if gone}
 					<div class="gone" data-part="picture">
-						<p class="fig">This clip is no longer available<span>The episode was taken down or its owner asked for the clip to be removed. The notes and the discussion are still open.</span></p>
+						<p class="fig">{t('clip.gone')}<span>{t('clip.goneWhy')}</span></p>
 					</div>
 					{@render facts()}
 				{:else}
@@ -82,6 +84,14 @@
 			</div>
 		</div>
 		<aside>
+			<a class="back" href={href(`/episodes/${episode.slug}`)}>
+				<svg viewBox="0 0 32 32" aria-hidden="true">
+					<circle class="disc" cx="16" cy="16" r="15" />
+					<circle class="ring" cx="16" cy="16" r="12.6" />
+					<path d="M18.6 9.8Q15.4 13.4 12.4 16Q15.4 18.6 18.6 22.2" />
+				</svg>
+				<span>{t('episode.back')}</span>
+			</a>
 			<EpisodeRuler {episode} clips={siblings} current={clip.slug} />
 		</aside>
 	</div>
@@ -95,7 +105,7 @@
 	</div>
 
 	<section class="points" aria-labelledby="points">
-		<h2 id="points">Points from the episode</h2>
+		<h2 id="points">{t('clip.points')}</h2>
 		<ul>
 			{#each notes.points as point (point)}<li>{point}</li>{/each}
 		</ul>
@@ -106,27 +116,27 @@
 		<div>
 			{#if others.length > 0 || related.length > 0}
 				<section class="more" aria-labelledby="more">
-					<h2 id="more">More clips</h2>
+					<h2 id="more">{t('clip.more')}</h2>
 					{#if others.length > 0}
-						<h3>From the same episode</h3>
+						<h3>{t('clip.sameEpisode')}</h3>
 						<ul>
 							{#each others as other (other.slug)}
-								<li><a href="/clips/{other.slug}">{other.title}</a><span>{other.subtitle}</span></li>
+								<li><a href={href(`/clips/${other.slug}`)}>{other.title}</a><span>{other.subtitle}</span></li>
 							{/each}
 						</ul>
 					{/if}
 					{#each related as { topic, clips } (topic.slug)}
-						<h3>More on <a href="/topics/{topic.slug}">{topic.name.toLowerCase()}</a></h3>
+						<h3>{t('clip.moreOn')} <a href={href(`/topics/${topic.slug}`)}>{topic.name.toLowerCase()}</a></h3>
 						<ul>
 							{#each clips as other (other.slug)}
-								<li><a href="/clips/{other.slug}">{other.title}</a><span>{other.episode.podcast.title}</span></li>
+								<li><a href={href(`/clips/${other.slug}`)}>{other.title}</a><span>{other.episode.podcast.title}</span></li>
 							{/each}
 						</ul>
 					{/each}
 				</section>
 			{/if}
 			{#if owner}
-				<p class="local"><button class="text-button" onclick={discard}>Delete this clip</button> <span role="alert">{problem}</span></p>
+				<p class="local"><button class="text-button" onclick={discard}>{t('clip.delete')}</button> <span role="alert">{problem}</span></p>
 			{/if}
 		</div>
 	</div>
@@ -156,6 +166,45 @@
 		margin-left: 26px;
 		padding-left: 24px;
 		border-left: 1px solid var(--line);
+	}
+
+	.back {
+		display: grid;
+		grid-template-columns: 32px minmax(0, 1fr);
+		gap: 20px;
+		align-items: center;
+		width: fit-content;
+		height: 48px;
+		margin: 4px 0 8px;
+		font-size: 20px;
+		line-height: 1.2;
+		text-decoration: none;
+	}
+
+	.back span {
+		text-wrap: balance;
+	}
+
+	.back:hover span {
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+	}
+
+	.back svg {
+		fill: none;
+		stroke: var(--on-red);
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 2.6;
+	}
+
+	.back .disc {
+		fill: var(--red);
+		stroke: none;
+	}
+
+	.back .ring {
+		stroke-width: 0.8;
 	}
 
 	.stage {
@@ -276,6 +325,7 @@
 	}
 
 	.more li {
+		position: relative;
 		padding: 11px 0;
 		line-height: 1.25;
 	}
@@ -290,7 +340,13 @@
 		text-decoration-color: transparent;
 	}
 
-	.more li a:hover {
+	.more li a::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+
+	.more li:hover a {
 		text-decoration-color: currentColor;
 	}
 

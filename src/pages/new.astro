@@ -5,10 +5,10 @@ import SignIn from '#islands/SignIn.svelte';
 import Layout from '#layouts/Layout.astro';
 import { loadCatalogue } from '#lib/server/clips.ts';
 
-const catalogue = Astro.locals.owner ? await loadCatalogue() : undefined;
+const catalogue = Astro.locals.owner ? await loadCatalogue('all') : undefined;
 ---
 
-<Layout title="New clip" description="Prepare a new clip." listed={false}>
+<Layout title="New clip" description="Prepare a new clip." listed={false} editions={[]}>
 	<div class="sheet">
 		<Heading title="New clip" subtitle={catalogue ? 'Say which part you mean, check the draft, then publish it' : 'Only the owner of this site can add clips'} />
 		{catalogue ? <Desk catalogue={catalogue} client:load /> : <SignIn client:load />}

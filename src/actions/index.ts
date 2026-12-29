@@ -2,7 +2,7 @@ import { ActionError, defineAction, type ActionAPIContext } from 'astro:actions'
 import { z } from 'astro/zod';
 import { env } from 'cloudflare:workers';
 import { slugify } from '#lib/format.ts';
-import { deleteClip, publishClip, setTopics } from '#lib/server/clips.ts';
+import { deleteClip, isLatvian, nameTopicInLatvian, publishClip, setTopics } from '#lib/server/clips.ts';
 import { addComment, deleteComment, react } from '#lib/server/comments.ts';
 import { forgetCachedPages, rememberVisitor, signIn, signOut } from '#lib/server/visitors.ts';
 import { reactions } from '#lib/types.ts';
@@ -10,15 +10,20 @@ import { reactions } from '#lib/types.ts';
 const slug = z.string().min(1).max(100);
 const topics = z.array(z.string().trim().max(60).refine(slugify, 'Give the topic a name.')).min(1).max(12);
 
+const clipText = {
+	title: z.string().trim().min(1).max(40),
+	subtitle: z.string().trim().max(80),
+	description: z.string().trim().min(1).max(2000),
+	points: z.array(z.string().trim().min(1).max(600)).min(3).max(5)
+};
+
 const draft = z
 	.object({
+		...clipText,
+		latvian: z.object(clipText).optional(),
 		episode: slug,
-		title: z.string().trim().min(1).max(40),
-		subtitle: z.string().trim().max(80),
 		start: z.number().int().min(0),
 		end: z.number().int(),
-		description: z.string().trim().min(1).max(2000),
-		points: z.array(z.string().trim().min(1).max(600)).min(3).max(5),
 		topics,
 		still: slug.optional()
 	})
@@ -70,6 +75,7 @@ export const server = {
 		input: draft,
 		async handler(clip, context) {
 			ownerOnly(context);
+			if (!clip.latvian && (await isLatvian(clip.episode))) throw new ActionError({ code: 'BAD_REQUEST', message: 'A Latvian clip also needs its text in Latvian.' });
 			const slug = await publishClip(clip);
 			forgetCachedPages(context.cookies, context.url);
 			return slug;
@@ -81,6 +87,15 @@ export const server = {
 		async handler({ clip, topics }, context) {
 			ownerOnly(context);
 			await setTopics(clip, topics);
+			forgetCachedPages(context.cookies, context.url);
+		}
+	}),
+
+	nameTopic: defineAction({
+		input: z.object({ topic: slug, name: z.string().trim().min(1).max(60) }),
+		async handler({ topic, name }, context) {
+			ownerOnly(context);
+			await nameTopicInLatvian(topic, name);
 			forgetCachedPages(context.cookies, context.url);
 		}
 	}),

@@ -43,8 +43,8 @@ export function marksOf(episode: Episode, clips: Clip[]): Mark[] {
 	return marks.map((mark, i) => ({ ...mark, label: labels[i] }));
 }
 
-export function momentsWithoutClip(episode: Episode, marks: Mark[]): Moment[] {
-	const moments = [...episode.chapters, { at: episode.duration, title: 'End' }]
+export function momentsWithoutClip(episode: Episode, marks: Mark[], end: string): Moment[] {
+	const moments = [...episode.chapters, { at: episode.duration, title: end }]
 		.map((chapter) => ({ ...chapter, y: height(episode, chapter.at) }))
 		.filter(({ y }, i, all) => !marks.some(({ middle }) => middle >= y && middle < (all[i + 1]?.y ?? Infinity)));
 

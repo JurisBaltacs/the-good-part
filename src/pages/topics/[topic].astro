@@ -2,13 +2,17 @@
 import TopicPage from '#islands/TopicPage.svelte';
 import Layout from '#layouts/Layout.astro';
 import { Library } from '#lib/library.svelte.ts';
-import { loadCatalogue } from '#lib/server/clips.ts';
+import { langOf } from '#i18n/editions.ts';
+import { t } from '#i18n/ui.ts';
+import { editionsWithTopic, loadCatalogue } from '#lib/server/clips.ts';
 
-const catalogue = await loadCatalogue();
+const { edition } = Astro.locals;
+const catalogue = await loadCatalogue(edition);
 const topic = new Library(catalogue).topic(Astro.params.topic ?? '');
 if (!topic) return Astro.rewrite('/404');
+const description = t('topic.description', langOf(edition), { topic: topic.name.toLowerCase() });
 ---
 
-<Layout title={topic.name} description={`Podcast clips about ${topic.name.toLowerCase()}.`}>
+<Layout title={topic.name} description={description} editions={await editionsWithTopic(topic.slug)}>
 	<TopicPage catalogue={catalogue} slug={topic.slug} client:load />
 </Layout>

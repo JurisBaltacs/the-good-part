@@ -2,14 +2,16 @@
 import ClipPage from '#islands/ClipPage.svelte';
 import Layout from '#layouts/Layout.astro';
 import { Library } from '#lib/library.svelte.ts';
-import { loadCatalogue, loadNotes } from '#lib/server/clips.ts';
+import { langOf } from '#i18n/editions.ts';
+import { editionsIn, loadCatalogue, loadNotes } from '#lib/server/clips.ts';
 import { loadComments } from '#lib/server/comments.ts';
 import { visitorOf } from '#lib/server/visitors.ts';
 import { pictureOf } from '#lib/stills.ts';
 
 const { slug = '' } = Astro.params;
 const { searchParams } = Astro.url;
-const [catalogue, notes, comments] = await Promise.all([loadCatalogue(), loadNotes(slug), loadComments(slug, visitorOf(Astro.cookies))]);
+const { edition } = Astro.locals;
+const [catalogue, notes, comments] = await Promise.all([loadCatalogue(edition), loadNotes(slug, langOf(edition)), loadComments(slug, visitorOf(Astro.cookies))]);
 const clip = new Library(catalogue).clip(slug);
 if (!clip || !notes) return Astro.rewrite('/404');
 ---
@@ -17,6 +19,7 @@ if (!clip || !notes) return Astro.rewrite('/404');
 <Layout
 	title={clip.title}
 	description={`${clip.subtitle}. ${notes.description}`}
+	editions={editionsIn(clip.episode.podcast.language)}
 	share={{ type: 'article', title: `${clip.title}: ${clip.subtitle}`, description: notes.description, image: pictureOf(clip).src }}
 >
 	<ClipPage

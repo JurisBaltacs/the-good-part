@@ -8,27 +8,28 @@
 
 	let { catalogue }: { catalogue: Catalogue } = $props();
 	const library = openLibrary(() => catalogue);
+	const { t, href, lang } = library;
 </script>
 
 {#each library.podcasts as podcast (podcast.slug)}
 	<section>
 		<div class="show">
 			<h2>{podcast.title}</h2>
-			<p>In {podcast.language}</p>
+			{#if library.edition === 'all'}<p class="language">{t('language.in', { language: t(`language.${podcast.language}`) })}</p>{/if}
 		</div>
 		<ul>
 			{#each library.episodes.filter((episode) => episode.podcast.slug === podcast.slug) as episode (episode.slug)}
 				{const clips = $derived(library.clipsFrom(episode.slug))}
 				<li>
 					{#if clips.length > 0}
-						<a class="picture" href="/episodes/{episode.slug}" tabindex="-1" aria-hidden="true"><Still picture={pictureOf(clips[0])} decorative /></a>
+						<div class="picture"><Still picture={pictureOf(clips[0], lang)} decorative /></div>
 					{/if}
 					<div>
-						<h3><a href="/episodes/{episode.slug}">{episode.short}</a></h3>
-						<p class="full">{episode.title}. {longDate(episode.date)}</p>
+						<h3><a href={href(`/episodes/${episode.slug}`)}>{episode.short}</a></h3>
+						<p class="full">{episode.title}. {longDate(episode.date, lang)}</p>
 						<ClipScale {episode} {clips} labelled />
 						<p class="clips">
-							{#each clips as clip (clip.slug)}<a href="/clips/{clip.slug}">{clip.title}</a>{/each}
+							{#each clips as clip (clip.slug)}<a href={href(`/clips/${clip.slug}`)}>{clip.title}</a>{/each}
 						</p>
 					</div>
 				</li>
@@ -38,6 +39,10 @@
 {/each}
 
 <style>
+	.language::first-letter {
+		text-transform: uppercase;
+	}
+
 	section {
 		display: grid;
 		grid-template-columns: 230px minmax(0, 1fr);
@@ -56,6 +61,7 @@
 	}
 
 	li {
+		position: relative;
 		display: grid;
 		grid-template-columns: 250px minmax(0, 1fr);
 		align-items: start;
@@ -79,9 +85,25 @@
 		text-decoration: none;
 	}
 
-	h3 a:hover {
+	h3 a::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+	}
+
+	li:hover h3 a {
 		text-decoration: underline;
 		text-decoration-thickness: 1px;
+	}
+
+	h3 a:focus-visible {
+		outline: none;
+	}
+
+	li:has(h3 a:focus-visible) {
+		outline: 2px solid var(--ink);
+		outline-offset: 5px;
 	}
 
 	.full {
@@ -94,6 +116,11 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 4px 26px;
+	}
+
+	.clips a {
+		position: relative;
+		z-index: 1;
 	}
 
 	@media (max-width: 760px) {

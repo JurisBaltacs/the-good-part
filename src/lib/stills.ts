@@ -1,4 +1,6 @@
-import type { Clip } from './types.ts';
+import { t } from '#i18n/ui.ts';
+import type { Lang } from '#i18n/editions.ts';
+import type { Clip, Podcast } from './types.ts';
 
 const captured = import.meta.glob<string>('./frames/*.jpg', { eager: true, query: '?url', import: 'default' });
 
@@ -21,15 +23,14 @@ export interface Picture {
 	logo: boolean;
 }
 
-export function logoOf(clip: Clip): Picture {
-	const { podcast } = clip.episode;
+export function logoOf(podcast: Podcast): Picture {
 	return { src: podcast.logo, alt: `${podcast.title} logo`, logo: true };
 }
 
-export function pictureOf(clip: Clip): Picture {
+export function pictureOf(clip: Clip, lang: Lang = 'en'): Picture {
 	const name = clip.still ?? clip.slug;
 	const frame = captured[`./frames/${name}.jpg`];
 	const src = frame ?? (standIns[name] && `https://i.ytimg.com/vi/${standIns[name]}.jpg`);
-	if (!src) return logoOf(clip);
-	return { src, alt: `Still from ${clip.episode.podcast.title}, ${clip.episode.short}`, logo: false };
+	if (!src) return logoOf(clip.episode.podcast);
+	return { src, alt: t('clip.still', lang, { source: `${clip.episode.podcast.title}, ${clip.episode.short}` }), logo: false };
 }

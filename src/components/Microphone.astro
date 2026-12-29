@@ -1,4 +1,9 @@
-<div class="microphone" role="img" aria-label="Drawing of a vintage studio microphone"></div>
+---
+import { langOf } from '#i18n/editions.ts';
+import { t } from '#i18n/ui.ts';
+---
+
+<div class="microphone" role="img" aria-label={t('site.microphone', langOf(Astro.locals.edition))}></div>
 
 <style>
 	.microphone {

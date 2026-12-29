@@ -10,26 +10,43 @@ import ClipTransition from '#components/ClipTransition.astro';
 import InstantPages from '#components/InstantPages.astro';
 import Footer from '#components/Footer.astro';
 import Header from '#components/Header.astro';
-import { pageTitle } from '#lib/format.ts';
+import { closestPath, editionPath, editions as everyEdition, langOf, type Edition } from '#i18n/editions.ts';
+import { t } from '#i18n/ui.ts';
 
 interface Props {
 	title?: string;
 	description: string;
 	share?: { type: 'website' | 'article'; title: string; description: string; image: string };
 	listed?: boolean;
+	editions?: Edition[];
 }
 
-const { title, description, share, listed = true } = Astro.props;
+const { title, description, share, listed = true, editions = [...everyEdition] } = Astro.props;
+const { edition } = Astro.locals;
+const lang = langOf(edition);
+const { pathname: path } = Astro.url;
+const sameEverywhere = editions.length < everyEdition.length;
+const canonical = editionPath(edition === 'eng' && sameEverywhere ? 'all' : edition, path);
+const absolute = (address: string) => new URL(address, Astro.url).href;
+const paths = Object.fromEntries(everyEdition.map((other) => [other, editionPath(other, closestPath(path, editions.includes(other)))])) as Record<Edition, string>;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="referrer" content="strict-origin-when-cross-origin" />
-		<title>{pageTitle(title)}</title>
+		<title>{title ?? t('site.title', lang)}</title>
 		<meta name="description" content={description} />
+		{listed && <link rel="canonical" href={absolute(canonical)} />}
+		{listed && editions.includes('lat') && (
+			<Fragment>
+				<link rel="alternate" hreflang="lv" href={absolute(paths.lat)} />
+				<link rel="alternate" hreflang="en" href={absolute(paths[sameEverywhere ? 'all' : 'eng'])} />
+				<link rel="alternate" hreflang="x-default" href={absolute(paths.all)} />
+			</Fragment>
+		)}
 		{!listed && <meta name="robots" content="noindex" />}
 		{
 			share && (
@@ -66,8 +83,8 @@ const { title, description, share, listed = true } = Astro.props;
 	<body>
 		<div class="page">
 			<div class="frame" aria-hidden="true"></div>
-			<a class="skip" href="#main">Skip to content</a>
-			<Header />
+			<a class="skip" href="#main">{t('site.skip', lang)}</a>
+			<Header {paths} />
 			<main id="main"><slot /></main>
 			<Footer />
 			<div id="end"></div>

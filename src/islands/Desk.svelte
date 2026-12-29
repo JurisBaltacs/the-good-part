@@ -4,10 +4,11 @@
 	import ClipPlayer from '#components/ClipPlayer.svelte';
 	import TopicInput from '#components/TopicInput.svelte';
 	import { exampleDraft } from '#lib/example.ts';
-	import { clock, length } from '#lib/format.ts';
+	import { clock, length, slugify } from '#lib/format.ts';
 	import { openLibrary } from '#lib/library.svelte.ts';
 	import { redrawPagesAhead } from '#lib/pages.ts';
-	import type { Catalogue, Draft } from '#lib/types.ts';
+	import type { Lang } from '#i18n/editions.ts';
+	import type { Catalogue, ClipText, Draft } from '#lib/types.ts';
 
 	let { catalogue }: { catalogue: Catalogue } = $props();
 	const library = openLibrary(() => catalogue);
@@ -23,14 +24,24 @@
 	let failure = $state('');
 	let player = $state<ReturnType<typeof ClipPlayer>>();
 
+	const latvianTopics = $derived([...new Set(library.clips.filter(({ episode }) => episode.podcast.language === 'Latvian').flatMap(({ topics }) => topics))].sort());
+
+	function withoutBlanks(points: string[]): string[] {
+		return points.filter((point) => point.trim());
+	}
+
 	const problem = $derived.by(() => {
 		if (!draft) return '';
 		const seconds = draft.end - draft.start;
-		if (!draft.title.trim()) return 'Give the clip a title.';
-		if (!draft.description.trim()) return 'Describe the clip.';
 		if (seconds < 180) return `The clip is ${length(Math.max(seconds, 0))}. Make it at least 3 minutes.`;
 		if (seconds > 600) return `The clip is ${length(seconds)}. Keep it under 10 minutes.`;
-		if (draft.points.filter((p) => p.trim()).length < 3) return 'Add at least three points.';
+		for (const text of [draft, draft.latvian]) {
+			if (!text) continue;
+			const where = text === draft ? '' : ' in Latvian';
+			if (!text.title.trim()) return `Give the clip a title${where}.`;
+			if (!text.description.trim()) return `Describe the clip${where}.`;
+			if (withoutBlanks(text.points).length < 3) return `Add at least three points${where}.`;
+		}
 		if (draft.topics.length === 0) return 'Add at least one topic.';
 		return '';
 	});
@@ -63,7 +74,11 @@
 		const clean = $state.snapshot(draft);
 		publishing = true;
 		failure = '';
-		const { data, error } = await actions.publish({ ...clean, points: clean.points.filter((p) => p.trim()) });
+		const { data, error } = await actions.publish({
+			...clean,
+			points: withoutBlanks(clean.points),
+			latvian: clean.latvian && { ...clean.latvian, points: withoutBlanks(clean.latvian.points) }
+		});
 		if (data) return location.assign(`/clips/${data}`);
 		publishing = false;
 		failure = error?.message ?? '';
@@ -84,6 +99,14 @@
 		redrawPagesAhead();
 	}
 
+	async function nameTopic(topic: string, name: string) {
+		failure = '';
+		if (!name.trim()) return;
+		const { error } = await actions.nameTopic({ topic: slugify(topic), name });
+		if (error) failure = error.message;
+		else redrawPagesAhead();
+	}
+
 	async function leave() {
 		await actions.signOut();
 		location.assign('/');
@@ -95,6 +118,22 @@
 		checking = false;
 	}
 </script>
+
+{#snippet words(text: ClipText, lang: Lang)}
+	<div><label class="label" for="title-{lang}">Title</label><input class="field title" id="title-{lang}" bind:value={text.title} maxlength="40" /></div>
+	<div><label class="label" for="subtitle-{lang}">Subtitle</label><input class="field" id="subtitle-{lang}" bind:value={text.subtitle} maxlength="80" /></div>
+	<div><label class="label" for="description-{lang}">Description, three sentences</label><textarea class="field" id="description-{lang}" rows="5" bind:value={text.description}></textarea></div>
+	<fieldset>
+		<legend class="label">Points from the episode, three to five</legend>
+		{#each text.points as _, i (i)}
+			<div class="point">
+				<textarea class="field" rows="2" aria-label="Point {i + 1}" bind:value={text.points[i]}></textarea>
+				<button class="text-button" type="button" aria-label="Remove point {i + 1}" onclick={() => text.points.splice(i, 1)}>Remove</button>
+			</div>
+		{/each}
+		{#if text.points.length < 5}<button class="text-button" type="button" onclick={() => text.points.push('')}>Add a point</button>{/if}
+	</fieldset>
+{/snippet}
 
 <div class="desk">
 	<section class="chat" aria-label="Conversation">
@@ -139,19 +178,11 @@
 				<ClipPlayer bind:this={player} video={episode.youtube} start={draft.start} end={draft.end} title={draft.title} />
 			{/if}
 			<div class="fields">
-				<div><label class="label" for="title">Title</label><input class="field title" id="title" bind:value={draft.title} maxlength="40" /></div>
-				<div><label class="label" for="subtitle">Subtitle</label><input class="field" id="subtitle" bind:value={draft.subtitle} maxlength="80" /></div>
-				<div><label class="label" for="description">Description, three sentences</label><textarea class="field" id="description" rows="5" bind:value={draft.description}></textarea></div>
-				<fieldset>
-					<legend class="label">Points from the episode, three to five</legend>
-					{#each draft.points as _, i (i)}
-						<div class="point">
-							<textarea class="field" rows="2" aria-label="Point {i + 1}" bind:value={draft.points[i]}></textarea>
-							<button class="text-button" type="button" aria-label="Remove point {i + 1}" onclick={() => draft!.points.splice(i, 1)}>Remove</button>
-						</div>
-					{/each}
-					{#if draft.points.length < 5}<button class="text-button" type="button" onclick={() => draft!.points.push('')}>Add a point</button>{/if}
-				</fieldset>
+				{@render words(draft, 'en')}
+				{#if draft.latvian}
+					<p class="fig">In Latvian<span>Shown when a visitor picks LAT Content</span></p>
+					{@render words(draft.latvian, 'lv')}
+				{/if}
 				<TopicInput topics={draft.topics} onchange={(topics) => (draft!.topics = topics)} />
 			</div>
 			<p class="problem" aria-live="polite">{problem || failure}</p>
@@ -172,6 +203,17 @@
 	<ul>
 		{#each library.clips as clip (clip.slug)}
 			<li><TopicInput label={clip.title} topics={clip.topics} onchange={(topics) => refile(clip.slug, topics)} /></li>
+		{/each}
+	</ul>
+	<h2>Topic names in Latvian</h2>
+	<p>Visitors who pick LAT Content see these names. A topic without one is shown in English.</p>
+	<ul>
+		{#each latvianTopics as topic (topic)}
+			{const slug = $derived(slugify(topic))}
+			<li>
+				<label class="label" for="latvian-{slug}">{topic}</label>
+				<input class="field" id="latvian-{slug}" value={library.latvianTopics[slug] ?? ''} maxlength="60" onchange={({ currentTarget }) => nameTopic(topic, currentTarget.value)} />
+			</li>
 		{/each}
 	</ul>
 	<p class="leave"><button class="text-button" type="button" onclick={leave}>Sign out</button></p>

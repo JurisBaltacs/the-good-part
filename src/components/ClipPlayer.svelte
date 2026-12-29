@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onDestroy, type Snippet } from 'svelte';
 	import { BUFFERING, ENDED, PAUSED, PLAYING, UNAVAILABLE_ERRORS, loadYouTube, watchUrl, type YouTubePlayer } from '#lib/youtube.ts';
+	import { useLibrary } from '#lib/library.svelte.ts';
 	import PlayIcon from './PlayIcon.svelte';
 
 	let {
@@ -13,6 +14,7 @@
 		children
 	}: { video: string; start: number; end: number; title: string; onunavailable?: () => void; cover?: Snippet; children?: Snippet } = $props();
 
+	const { t } = useLibrary();
 	const AUTOPLAY_GRACE = 4000;
 	const LONGEST_COVER = 12000;
 
@@ -103,9 +105,9 @@
 	}
 </script>
 
-<div class="screen inked" data-part="picture" role="group" aria-label="Video player: {title}">
+<div class="screen inked" data-part="picture" role="group" aria-label={t('player.label', { title })}>
 	{#if cover}
-		<a class={['cover', { covering }]} href={watchUrl(video, start)} aria-label="Play the clip" onclick={playHere} inert={status !== 'idle' && status !== 'failed'}>
+		<a class={['cover', { covering }]} href={watchUrl(video, start)} aria-label={t('player.play')} onclick={playHere} inert={status !== 'idle' && status !== 'failed'}>
 			{@render cover()}
 			<span class="icon"><PlayIcon loading={status === 'loading'} /></span>
 		</a>
@@ -115,16 +117,16 @@
 {@render children?.()}
 <p class="status" aria-live="polite">
 	{#if status === 'loading'}
-		<span>Loading the clip.</span>
+		<span>{t('player.loading')}</span>
 	{:else if status === 'finished'}
-		<span class="ended">That’s the end of the clip.</span>
-		<button class="text-button" type="button" onclick={() => play()}>Play it again</button>
-		<button class="text-button" type="button" onclick={keepListening}>Keep listening</button>
+		<span class="ended">{t('player.ended')}</span>
+		<button class="text-button" type="button" onclick={() => play()}>{t('player.again')}</button>
+		<button class="text-button" type="button" onclick={keepListening}>{t('player.keepListening')}</button>
 	{:else if status === 'beyond'}
-		<span>You’re now past the clip.</span>
-		<button class="text-button" type="button" onclick={() => play()}>Back to the clip</button>
+		<span>{t('player.beyond')}</span>
+		<button class="text-button" type="button" onclick={() => play()}>{t('player.back')}</button>
 	{:else if status === 'failed'}
-		<span>The player couldn’t load. <a href={watchUrl(video, start)} target="_blank" rel="noopener">Open this moment on YouTube</a></span>
+		<span>{t('player.failed')} <a href={watchUrl(video, start)} target="_blank" rel="noopener">{t('player.openYouTube')}</a></span>
 	{/if}
 </p>
 

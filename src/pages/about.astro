@@ -1,40 +1,78 @@
 ---
 import Microphone from '#components/Microphone.astro';
+import { editionPath, langOf } from '#i18n/editions.ts';
 import Layout from '#layouts/Layout.astro';
+import { loadCatalogue } from '#lib/server/clips.ts';
+
+const { edition } = Astro.locals;
+const lang = langOf(edition);
+const { podcasts } = await loadCatalogue(edition);
+const here = new Set(podcasts.map(({ title }) => title));
+const listensTo = ['Sestdienas Rīta Kafija', 'The Tim Ferriss Show', 'How I Write', 'Prof G Markets', 'All-In'];
+const topics = editionPath(edition, '/topics');
+const episodes = editionPath(edition, '/episodes');
+
+const text = {
+	en: {
+		title: 'About',
+		description: 'Why this site exists and how it works.',
+		subtitle: 'I listen to a lot of podcasts, and I’d like to talk about them',
+		listensTo: 'What I listen to'
+	},
+	lv: {
+		title: 'Par',
+		description: 'Kāpēc šī lapa ir radusies un kā tā darbojas.',
+		subtitle: 'Es daudz klausos podkāstus un gribētu par tiem parunāt',
+		listensTo: 'Ko es klausos'
+	}
+}[lang];
 ---
 
-<Layout title="About" description="Why this site exists and how it works.">
+<Layout title={text.title} description={text.description}>
 	<div class="sheet">
 		<div class="plate">
 			<div>
 				<div class="hero">
 					<div class="words">
-						<h1 class="washed display">About</h1>
-						<p class="sub">I listen to a lot of podcasts, and I’d like to talk about them</p>
+						<h1 class="washed display">{text.title}</h1>
+						<p class="sub">{text.subtitle}</p>
 					</div>
 					<div class="mic"><Microphone /></div>
 				</div>
 				<div class="prose">
-					<p>I finish a podcast full of thoughts, and there’s usually nobody around who has heard the same one. That’s a shame, because the good ones deserve a conversation.</p>
-					<p>Posting the episode on social media doesn’t fix it. Few people will start a two-hour episode because of a post, and by the next day the post and its replies have disappeared under everything else.</p>
-					<p>So I made this. Each page holds one part of one episode, three to ten minutes long, with a short summary and a few points worth arguing about. The page stays where it is, and so does the discussion.</p>
+					{lang === 'lv' ? (
+						<Fragment>
+							<p>Kad podkāsts ir noklausīts, galva ir pilna domu, bet parasti nav neviena, kas būtu dzirdējis to pašu. Žēl, jo labie podkāsti ir sarunas vērti.</p>
+							<p>Ieraksts sociālajos tīklos nepalīdz. Retais ieraksta dēļ sāks klausīties divu stundu epizodi, un jau nākamajā dienā ieraksts un atbildes ir pazudušas zem visa pārējā.</p>
+							<p>Tāpēc es izveidoju šo lapu. Katrā klipa lapā ir viens fragments no vienas epizodes, trīs līdz desmit minūtes garš, ar īsu kopsavilkumu un dažām domām, par kurām vērts pastrīdēties. Lapa paliek savā vietā, un diskusija arī.</p>
 
-					<h2>Joining in</h2>
-					<p>Play the clip, then say what you think. You don’t need an account or a name, and your comment appears straight away. You can also reply to someone, or mark a comment as something you agree with, disagree with or hadn’t heard before.</p>
-					<p>If you’re here for a subject more than a show, start with <a href="/topics">the topics</a>. If you’ve just finished an episode, look for it under <a href="/episodes">episodes</a>.</p>
+							<h2>Pievienojies sarunai</h2>
+							<p>Noklausies klipu un pasaki, ko domā. Nav vajadzīgs ne konts, ne vārds, un komentārs parādās uzreiz. Vari arī kādam atbildēt vai atzīmēt, ka komentāram piekrīti, nepiekrīti vai par to iepriekš nezināji.</p>
+							<p>Ja tevi vairāk interesē temats nekā raidījums, sāc ar <a href={topics}>tēmām</a>. Ja tikko noklausījies kādu epizodi, meklē to sadaļā <a href={episodes}>epizodes</a>.</p>
 
-					<h2>If you made the podcast</h2>
-					<p>Clips play in YouTube’s own player, from your own upload, and every page leads back to the full episode. If you’d rather not have a clip here, I’ll take it down. The discussion will stay, without the clip.</p>
+							<h2>Ja podkāsts ir tavs</h2>
+							<p>Klipi skan YouTube atskaņotājā no tava paša augšupielādētā video, un katra lapa ved uz pilno epizodi. Ja nevēlies, lai tavs klips šeit būtu, es to izņemšu. Diskusija paliks, tikai bez klipa.</p>
+						</Fragment>
+					) : (
+						<Fragment>
+							<p>I finish a podcast full of thoughts, and there’s usually nobody around who has heard the same one. That’s a shame, because the good ones deserve a conversation.</p>
+							<p>Posting the episode on social media doesn’t fix it. Few people will start a two-hour episode because of a post, and by the next day the post and its replies have disappeared under everything else.</p>
+							<p>So I made this. Each page holds one part of one episode, three to ten minutes long, with a short summary and a few points worth arguing about. The page stays where it is, and so does the discussion.</p>
+
+							<h2>Joining in</h2>
+							<p>Play the clip, then say what you think. You don’t need an account or a name, and your comment appears straight away. You can also reply to someone, or mark a comment as something you agree with, disagree with or hadn’t heard before.</p>
+							<p>If you’re here for a subject more than a show, start with <a href={topics}>the topics</a>. If you’ve just finished an episode, look for it under <a href={episodes}>episodes</a>.</p>
+
+							<h2>If you made the podcast</h2>
+							<p>Clips play in YouTube’s own player, from your own upload, and every page leads back to the full episode. If you’d rather not have a clip here, I’ll take it down. The discussion will stay, without the clip.</p>
+						</Fragment>
+					)}
 				</div>
 			</div>
 			<aside>
-				<p class="fig">What I listen to</p>
+				<p class="fig">{text.listensTo}</p>
 				<ul>
-					<li><a href="/episodes">Sestdienas Rīta Kafija</a></li>
-					<li><a href="/episodes">The Tim Ferriss Show</a></li>
-					<li><a href="/episodes">How I Write</a></li>
-					<li>Prof G Markets</li>
-					<li>All-In</li>
+					{listensTo.map((podcast) => <li>{here.has(podcast) ? <a href={episodes}>{podcast}</a> : podcast}</li>)}
 				</ul>
 			</aside>
 		</div>

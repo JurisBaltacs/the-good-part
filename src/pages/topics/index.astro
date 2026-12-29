@@ -2,14 +2,18 @@
 import Heading from '#components/Heading.astro';
 import TopicIndex from '#islands/TopicIndex.svelte';
 import Layout from '#layouts/Layout.astro';
+import { langOf } from '#i18n/editions.ts';
+import { t } from '#i18n/ui.ts';
 import { loadCatalogue } from '#lib/server/clips.ts';
 
-const catalogue = await loadCatalogue();
+const { edition } = Astro.locals;
+const lang = langOf(edition);
+const catalogue = await loadCatalogue(edition);
 ---
 
-<Layout title="Topics" description="Every topic the clips are about, from A to Z.">
+<Layout title={t('nav.topics', lang)} description={t('topics.description', lang)}>
 	<div class="sheet">
-		<Heading title="Topics" subtitle="Everything the clips are about, from A to Z" />
+		<Heading title={t('nav.topics', lang)} subtitle={t('topics.subtitle', lang)} />
 		<TopicIndex catalogue={catalogue} client:load />
 	</div>
 </Layout>

@@ -18,5 +18,16 @@ export const exampleDraft: Draft = {
 		"Money",
 		"Business",
 		"Latvia"
-	]
+	],
+	latvian: {
+		title: "Jaunā paaudze",
+		subtitle: "Valters Vestmanis par Latvijas uzņēmējiem",
+		description: "Atskatoties uz saviem viesiem, Valters Vestmanis pamanīja, ka Latvijā ir izaugusi vesela paaudze multimiljonāru, kuri visu sasnieguši paši. Lielākā daļa izveidoja uzņēmumus finanšu tehnoloģijās vai e-komercijā, un daudzi tagad atbalsta citu projektus. Viņaprāt, viņi pelnījuši atzinību par to, ka atklāti stāsta, kā to panāca.",
+		points: [
+			"Valters viņus sauc par pirmo paaudzi Latvijā, kas patiešām visu sasniegusi pati.",
+			"Armands Broks viņam stāstīja, ka maksājis darbiniekam 500 000 eiro gadā un tik un tā pārsolīts.",
+			"Broka atbilde tiem, kas to apskauž: pajautā sev, vai esi gatavs būt cilvēks, kuram kāds tik daudz maksātu.",
+			"Lai Latvijā stāstītu par panākumiem, vajag drosmi, jo cilvēki mēdz apskaust vai dzēlīgi komentēt."
+		]
+	}
 };

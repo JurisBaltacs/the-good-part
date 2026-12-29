@@ -1,6 +1,5 @@
 <script lang="ts">
 	import Still from '#components/Still.svelte';
-	import { count } from '#lib/format.ts';
 	import { openLibrary } from '#lib/library.svelte.ts';
 	import { pictureOf } from '#lib/stills.ts';
 	import type { Catalogue, Clip } from '#lib/types.ts';
@@ -11,6 +10,7 @@
 	const CLIPS = 3;
 
 	const library = openLibrary(() => catalogue);
+	const { t, count, href, lang } = library;
 	const biggest = $derived(library.topics.toSorted((a, b) => b.clips.length - a.clips.length).slice(0, ROWS));
 </script>
 
@@ -18,9 +18,9 @@
 	<ul>
 		{#each clips.slice(0, CLIPS) as clip (clip.slug)}
 			<li data-clip={clip.slug}>
-				<Still picture={pictureOf(clip)} decorative part="picture" />
+				<Still picture={pictureOf(clip, lang)} decorative part="picture" />
 				<div>
-					<h4 data-part="title"><a href="/clips/{clip.slug}">{clip.title}</a></h4>
+					<h4 data-part="title"><a href={href(`/clips/${clip.slug}`)}>{clip.title}</a></h4>
 					<p data-part="subtitle">{clip.subtitle}</p>
 				</div>
 			</li>
@@ -29,21 +29,21 @@
 {/snippet}
 
 <section class="row" aria-labelledby="newest">
-	<h2 id="newest">Newest</h2>
+	<h2 id="newest">{t('home.newest')}</h2>
 	{@render row(library.clips)}
 </section>
 
 <section aria-labelledby="topics">
 	<div class="top">
-		<h2 id="topics">Topics</h2>
-		<a href="/topics">All {count(library.topics.length, 'topic')}</a>
+		<h2 id="topics">{t('nav.topics')}</h2>
+		<a href={href('/topics')}>{t('home.allTopics', { n: library.topics.length })}</a>
 	</div>
 	{#each biggest as topic (topic.slug)}
 		<div class="row">
 			<div class="topic">
-				<h3><a href="/topics/{topic.slug}">{topic.name}</a></h3>
+				<h3><a href={href(`/topics/${topic.slug}`)}>{topic.name}</a></h3>
 				<p>{count(topic.clips.length, 'clip')}</p>
-				{#if topic.clips.length > CLIPS}<a href="/topics/{topic.slug}" aria-label="See all clips about {topic.name}">See them all</a>{/if}
+				{#if topic.clips.length > CLIPS}<a href={href(`/topics/${topic.slug}`)} aria-label={t('home.seeAllAbout', { topic: topic.name })}>{t('home.seeAll')}</a>{/if}
 			</div>
 			{@render row(topic.clips)}
 		</div>

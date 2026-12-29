@@ -1,11 +1,13 @@
 ---
+import { editionPath } from '#i18n/editions.ts';
 import { pageLinks } from '#lib/links.ts';
 
 const { pathname } = Astro.url;
+const menu = pageLinks.filter(({ path }) => path !== pathname).map(({ path }) => editionPath(Astro.locals.edition, path));
 
 const rules = {
 	prerender: [
-		{ urls: pageLinks.map(({ href }) => href).filter((href) => href !== pathname), eagerness: 'immediate' },
+		{ urls: menu, eagerness: 'immediate' },
 		{
 			where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/*\\?(.+)' } }, { not: { href_matches: '/new' } }] },
 			eagerness: 'eager'
@@ -17,7 +19,6 @@ const rules = {
 <script is:inline type="speculationrules" set:html={JSON.stringify(rules)} />
 <script>
 	import { prefetch } from 'astro:prefetch';
-	import { pageLinks } from '#lib/links.ts';
 
 	const drawsAhead = HTMLScriptElement.supports?.('speculationrules');
 	const fetched = new Set([location.pathname, '/new']);
@@ -41,11 +42,11 @@ const rules = {
 		const observer = new IntersectionObserver((entries) => {
 			for (const { isIntersecting, target } of entries) if (isIntersecting) fetchAhead(target);
 		});
-		for (const link of document.querySelectorAll('main a[href^="/clips/"]')) observer.observe(link);
+		for (const link of document.querySelectorAll('main a[href*="/clips/"]')) observer.observe(link);
 	}
 
 	if (!drawsAhead) {
-		for (const { href } of pageLinks) if (href !== location.pathname) prefetch(href);
+		for (const link of document.querySelectorAll('header nav > a')) fetchAhead(link);
 		for (const type of ['pointerover', 'touchstart', 'focusin']) addEventListener(type, fetchPointedAt, { passive: true });
 	}
 

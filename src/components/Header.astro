@@ -1,21 +1,31 @@
 ---
+import { editionPath, langOf, type Edition } from '#i18n/editions.ts';
+import { t } from '#i18n/ui.ts';
 import { pageLinks } from '#lib/links.ts';
+import EditionSwitch from './EditionSwitch.astro';
 
+interface Props {
+	paths: Record<Edition, string>;
+}
+
+const { edition } = Astro.locals;
+const lang = langOf(edition);
 const { pathname } = Astro.url;
 const [home, ...others] = pageLinks;
 
-function current(href: string) {
-	return (href === '/' ? pathname === '/' : pathname.startsWith(href)) ? 'page' : undefined;
+function current(path: string) {
+	return (path === '/' ? pathname === '/' : pathname.startsWith(path)) ? 'page' : undefined;
 }
 ---
 
 <header class="sheet">
-	<nav aria-label="Main">
-		<a class="home" href={home.href} aria-current={current(home.href)}><span class="microphone"></span><span class="name">{home.label}</span></a>
-		{others.map(({ href, label }) => <a href={href} aria-current={current(href)}><span class="name">{label}</span></a>)}
+	<nav aria-label={t('nav.main', lang)}>
+		<a class="home" href={editionPath(edition, home.path)} aria-current={current(home.path)}><span class="microphone"></span><span class="name">{t(home.label, lang)}</span></a>
+		{others.map(({ path, label }) => <a href={editionPath(edition, path)} aria-current={current(path)}><span class="name">{t(label, lang)}</span></a>)}
+		<EditionSwitch {...Astro.props} />
 		<button id="theme" type="button">
-			<span class="visually-hidden when-light">Switch to dark</span>
-			<span class="visually-hidden when-dark">Switch to light</span>
+			<span class="visually-hidden when-light">{t('nav.toDark', lang)}</span>
+			<span class="visually-hidden when-dark">{t('nav.toLight', lang)}</span>
 			<span class="icon" aria-hidden="true">
 				<svg class="moon" viewBox="0 0 48 48">
 					<defs>
@@ -240,7 +250,7 @@ function current(href: string) {
 		}
 	}
 
-	@media (max-width: 620px) {
+	@media (max-width: 640px) {
 		nav {
 			gap: 11px;
 			height: 51px;
@@ -271,7 +281,7 @@ function current(href: string) {
 		}
 	}
 
-	@media (max-width: 380px) {
+	@media (max-width: 460px) {
 		nav {
 			gap: 7px;
 			font-size: 16px;
@@ -289,6 +299,35 @@ function current(href: string) {
 		button {
 			padding-left: 0;
 			border: 0;
+		}
+	}
+
+	@media (max-width: 400px) {
+		nav {
+			gap: 6px;
+			font-size: 15px;
+		}
+
+		.home {
+			font-size: 17px;
+		}
+	}
+
+	@media (max-width: 370px) {
+		nav {
+			gap: 9px;
+		}
+
+		.home .name {
+			position: absolute;
+			clip-path: inset(50%);
+		}
+	}
+
+	@media (max-width: 345px) {
+		nav {
+			gap: 5px;
+			font-size: 14px;
 		}
 	}
 </style>

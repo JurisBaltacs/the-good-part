@@ -1,17 +1,22 @@
 ---
 import ClipRows from '#islands/ClipRows.svelte';
 import Layout from '#layouts/Layout.astro';
+import { langOf } from '#i18n/editions.ts';
+import { t } from '#i18n/ui.ts';
 import { loadCatalogue } from '#lib/server/clips.ts';
 
-const description = 'Short clips from podcasts, each with its own page and its own conversation.';
-const catalogue = await loadCatalogue();
+const { edition } = Astro.locals;
+const lang = langOf(edition);
+const title = t('site.title', lang);
+const description = t('home.description', lang);
+const catalogue = await loadCatalogue(edition);
 ---
 
-<Layout description={description} share={{ type: 'website', title: 'Podcast details', description, image: '/microphone/og.jpg' }}>
+<Layout description={description} share={{ type: 'website', title, description, image: '/microphone/og.jpg' }}>
 	<div class="sheet">
 		<div class="opening">
-			<h1 class="washed display">Podcast details</h1>
-			<p class="sub">Every page here holds one part of one episode, three to ten minutes long, and the conversation about it.</p>
+			<h1 class="washed display">{title}</h1>
+			<p class="sub">{t('home.subtitle', lang)}</p>
 		</div>
 		<ClipRows catalogue={catalogue} client:load />
 	</div>

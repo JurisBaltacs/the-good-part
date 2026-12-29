@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { useLibrary } from '#lib/library.svelte.ts';
 	import { length } from '#lib/format.ts';
 	import { pictureOf } from '#lib/stills.ts';
 	import type { Clip } from '#lib/types.ts';
@@ -7,17 +8,18 @@
 	import TopicList from './TopicList.svelte';
 
 	let { clip }: { clip: Clip } = $props();
+	const { count, href, lang } = useLibrary();
 </script>
 
 <li>
 	<article data-clip={clip.slug}>
-		<div class="figure"><Still picture={pictureOf(clip)} decorative part="picture" /></div>
-		<h3 data-part="title"><a class="washed" href="/clips/{clip.slug}">{clip.title}</a></h3>
+		<div class="figure"><Still picture={pictureOf(clip, lang)} decorative part="picture" /></div>
+		<h3 data-part="title"><a class="washed" href={href(`/clips/${clip.slug}`)}>{clip.title}</a></h3>
 		<p class="who" data-part="subtitle">{clip.subtitle}</p>
 		<div class="foot">
 			<ClipScale episode={clip.episode} clips={[clip]} />
 			<p class="meta">
-				{clip.episode.podcast.title}, {length(clip.end - clip.start)}{#if clip.comments > 0}, {clip.comments}&nbsp;{clip.comments === 1 ? 'comment' : 'comments'}{/if}
+				{clip.episode.podcast.title}, {length(clip.end - clip.start)}{#if clip.comments > 0}, {count(clip.comments, 'comment')}{/if}
 			</p>
 			<p class="meta topics"><TopicList topics={clip.topics} /></p>
 		</div>
@@ -65,8 +67,10 @@
 		outline-offset: -5px;
 	}
 
-	article:has(h3 a:hover) {
-		background: radial-gradient(ellipse 75% 60% at 50% 32%, var(--glow), transparent);
+	article:hover h3 a {
+		text-decoration: underline;
+		text-decoration-color: var(--ink);
+		text-decoration-thickness: 1px;
 	}
 
 	.who {

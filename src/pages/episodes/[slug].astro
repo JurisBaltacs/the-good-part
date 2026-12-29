@@ -1,13 +1,21 @@
 ---
 import EpisodePage from '#islands/EpisodePage.svelte';
 import Layout from '#layouts/Layout.astro';
-import { loadCatalogue } from '#lib/server/clips.ts';
+import { langOf } from '#i18n/editions.ts';
+import { t } from '#i18n/ui.ts';
+import { Library } from '#lib/library.svelte.ts';
+import { editionsIn, loadCatalogue, loadNotes } from '#lib/server/clips.ts';
 
-const catalogue = await loadCatalogue();
-const episode = catalogue.episodes.find(({ slug }) => slug === Astro.params.slug);
+const { edition } = Astro.locals;
+const catalogue = await loadCatalogue(edition);
+const library = new Library(catalogue);
+const episode = library.episode(Astro.params.slug ?? '');
 if (!episode) return Astro.rewrite('/404');
+const descriptions = Object.fromEntries(
+	await Promise.all(library.clipsFrom(episode.slug).map(async ({ slug }) => [slug, (await loadNotes(slug, langOf(edition)))?.description]))
+);
 ---
 
-<Layout title={episode.short} description={`Clips from ${episode.title}`}>
-	<EpisodePage catalogue={catalogue} slug={episode.slug} client:load />
+<Layout title={episode.short} description={t('episode.description', langOf(edition), { title: episode.title })} editions={editionsIn(episode.podcast.language)}>
+	<EpisodePage catalogue={catalogue} slug={episode.slug} {descriptions} client:load />
 </Layout>

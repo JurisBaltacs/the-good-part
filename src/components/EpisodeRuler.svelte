@@ -1,20 +1,22 @@
 <script lang="ts">
 	import { clock } from '#lib/format.ts';
+	import { useLibrary } from '#lib/library.svelte.ts';
 	import { HEIGHT, TOP, height, marksOf, momentsWithoutClip } from '#lib/ruler.ts';
 	import type { Clip, Episode } from '#lib/types.ts';
 
 	let { episode, clips, current }: { episode: Episode; clips: Clip[]; current?: string } = $props();
 
+	const { t, href } = useLibrary();
 	const REACH = 26;
 
 	const step = $derived(episode.duration > 5400 ? 300 : 60);
 	const ticks = $derived(Array.from({ length: Math.floor(episode.duration / step) + 1 }, (_, i) => i));
 	const marks = $derived(marksOf(episode, clips));
-	const moments = $derived(momentsWithoutClip(episode, marks));
+	const moments = $derived(momentsWithoutClip(episode, marks, t('ruler.end')));
 </script>
 
 <div class="ruler">
-	<svg viewBox="0 0 250 {HEIGHT + 32}" role="group" aria-label="Timeline of the episode, {clock(episode.duration)} long">
+	<svg viewBox="0 0 250 {HEIGHT + 32}" role="group" aria-label={t('ruler.label', { time: clock(episode.duration) })}>
 		<defs>
 			<linearGradient id="strip-{episode.slug}">
 				<stop offset="0" stop-color="var(--strip-a)" />
@@ -36,10 +38,10 @@
 			{#if mark.clip.slug === current}
 				<rect class="mark" x="4" y={mark.top} width="24" height={mark.height} />
 				<path class="lead strong" d="M29 {mark.middle}L46 {mark.label}" />
-				<text class="clip" x="52" y={mark.label + 5}>This clip</text>
+				<text class="clip" x="52" y={mark.label + 5}>{t('ruler.thisClip')}</text>
 			{:else}
 				{const reach = $derived(Math.max(mark.height, REACH))}
-				<a href="/clips/{mark.clip.slug}">
+				<a href={href(`/clips/${mark.clip.slug}`)}>
 					<rect class="reach" x="0" y={mark.middle - reach / 2} width="50" height={reach} />
 					<rect class={['mark', { other: current }]} x="4" y={mark.top} width="24" height={mark.height} />
 					<path class="lead strong" d="M29 {mark.middle}L46 {mark.label}" />
