@@ -7,7 +7,7 @@
 	import type { Clip, Comment, Notes } from '#lib/types.ts';
 	import ClipPlayer from './ClipPlayer.svelte';
 	import Discussion from './Discussion.svelte';
-	import EpisodeRuler from './EpisodeRuler.svelte';
+	import EpisodeTimeline from './EpisodeTimeline.svelte';
 	import Rule from './Rule.svelte';
 	import Still from './Still.svelte';
 	import TopicList from './TopicList.svelte';
@@ -84,15 +84,7 @@
 			</div>
 		</div>
 		<aside>
-			<a class="back" href={href(`/episodes/${episode.slug}`)}>
-				<svg viewBox="0 0 32 32" aria-hidden="true">
-					<circle class="disc" cx="16" cy="16" r="15" />
-					<circle class="ring" cx="16" cy="16" r="12.6" />
-					<path d="M18.6 9.8Q15.4 13.4 12.4 16Q15.4 18.6 18.6 22.2" />
-				</svg>
-				<span>{t('episode.back')}</span>
-			</a>
-			<EpisodeRuler {episode} clips={siblings} current={clip.slug} />
+			<EpisodeTimeline {episode} clips={siblings} current={clip.slug} />
 		</aside>
 	</div>
 
@@ -166,45 +158,6 @@
 		margin-left: 26px;
 		padding-left: 24px;
 		border-left: 1px solid var(--line);
-	}
-
-	.back {
-		display: grid;
-		grid-template-columns: 32px minmax(0, 1fr);
-		gap: 20px;
-		align-items: center;
-		width: fit-content;
-		height: 48px;
-		margin: 4px 0 8px;
-		font-size: 20px;
-		line-height: 1.2;
-		text-decoration: none;
-	}
-
-	.back span {
-		text-wrap: balance;
-	}
-
-	.back:hover span {
-		text-decoration: underline;
-		text-decoration-thickness: 1px;
-	}
-
-	.back svg {
-		fill: none;
-		stroke: var(--on-red);
-		stroke-linecap: round;
-		stroke-linejoin: round;
-		stroke-width: 2.6;
-	}
-
-	.back .disc {
-		fill: var(--red);
-		stroke: none;
-	}
-
-	.back .ring {
-		stroke-width: 0.8;
 	}
 
 	.stage {

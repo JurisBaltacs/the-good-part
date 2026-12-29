@@ -4,6 +4,7 @@
 		const KEY = 'the-good-part/leaving';
 		const PARTS = ['picture', 'title', 'subtitle'];
 		const GLIDE = { duration: 300, easing: 'cubic-bezier(0.2, 0, 0, 1)' };
+		const FADE = { duration: GLIDE.duration, easing: 'ease-in-out' };
 		let clicked;
 
 		const clipAt = (path) => path?.match(/^\/(?:lat|eng|all)\/clips\/([^/]+)\/?$/)?.[1];
@@ -22,11 +23,11 @@
 			}
 		}
 
-		function placesIn(scope) {
+		function placesIn(scope, wherever = false) {
 			const places = {};
 			for (const part of PARTS) {
 				const element = scope?.querySelector(`[data-part="${part}"]`);
-				if (!element || !onScreen(element)) continue;
+				if (!element || !(wherever || onScreen(element))) continue;
 				const { left, top, width } = element.getBoundingClientRect();
 				places[part] = { left, top, width, font: parseFloat(getComputedStyle(element).fontSize) };
 			}
@@ -44,18 +45,45 @@
 			}
 		}
 
+		function shownTimeline() {
+			const timeline = document.querySelector('[data-timeline]');
+			if (!timeline) return;
+			const moments = getComputedStyle(timeline.querySelector('.moments')).opacity;
+			return { episode: timeline.dataset.timeline, html: timeline.outerHTML, moments };
+		}
+
+		function fadeTimeline(old) {
+			const timeline = document.querySelector('[data-timeline]');
+			if (!old || timeline?.dataset.timeline !== old.episode) return;
+			const { left, top, width } = timeline.getBoundingClientRect();
+			const cover = document.createElement('div');
+			cover.inert = true;
+			cover.style.cssText = `position: absolute; left: ${left + scrollX}px; top: ${top + scrollY}px; width: ${width}px; pointer-events: none`;
+			cover.innerHTML = old.html;
+			document.body.append(cover);
+			const before = cover.querySelectorAll('[data-swap]');
+			timeline.querySelectorAll('[data-swap]').forEach((element, i) => {
+				if (element.textContent !== before[i]?.textContent) element.animate({ opacity: [0, 1] }, FADE);
+			});
+			timeline.querySelector('.moments').animate([{ offset: 0, opacity: old.moments }], FADE);
+			const fade = cover.animate({ opacity: [1, 0] }, { ...FADE, fill: 'forwards' });
+			fade.onfinish = fade.oncancel = () => cover.remove();
+		}
+
 		function leave() {
 			const path = location.pathname;
+			const timeline = shownTimeline();
 			const leaving = clipAt(path);
 			if (leaving) {
 				const { list, index, slug } = remembered();
-				save({ from: path, list, index, slug, places: placesIn(document.querySelector('main')) });
+				save({ from: path, list, index, slug, timeline, places: placesIn(document.querySelector('main')) });
 				return;
 			}
-			const opening = clicked && clipAt(clicked.pathname);
+			const opening = clicked && clipAt(new URL(clicked.getAttribute('href'), location.href).pathname);
 			const cards = opening ? cardsOf(opening) : [];
-			const card = cards.find((candidate) => candidate.contains(clicked));
-			save({ from: path, list: path, index: cards.indexOf(card), slug: opening, places: placesIn(card) });
+			const pressed = cards.find((candidate) => candidate.contains(clicked));
+			const card = pressed ?? cards.find(onScreen) ?? cards[0];
+			save({ from: path, list: path, index: cards.indexOf(card), slug: opening, timeline, places: placesIn(card, !pressed) });
 		}
 
 		function save(value) {
@@ -66,11 +94,12 @@
 
 		function arrive() {
 			clicked = undefined;
-			const { from, list, index, slug, places } = remembered();
+			const { from, list, index, slug, places, timeline } = remembered();
 			if (!places || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 			const here = clipAt(location.pathname);
 			const left = clipAt(from);
 			save({ list, index, slug });
+			fadeTimeline(timeline);
 			if (here && !left && here === slug) glide(document.querySelector('main'), places);
 			if (here || !left) return;
 			const cards = cardsOf(left);

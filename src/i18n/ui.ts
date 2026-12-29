@@ -43,14 +43,13 @@ const ui = {
 	'episode.topics': { en: 'On', lv: 'Tēmas:' },
 	'episode.clipsIn': { en: '{clips} in {language}', lv: '{clips} {language}' },
 	'episode.clips': { en: 'Clips from this episode', lv: 'Klipi no šīs epizodes' },
-	'episode.back': { en: 'Back to all clips from this episode', lv: 'Atpakaļ uz visiem šīs epizodes klipiem' },
+	'episode.back': { en: 'To all clips from this episode', lv: 'Uz visiem šīs epizodes klipiem' },
 	'episode.marked': { en: 'Marked in red', lv: 'Atzīmēti sarkanā krāsā' },
 	'language.in': { en: 'In {language}', lv: '{language}' },
 	'language.English': { en: 'English', lv: 'angļu valodā' },
 	'language.Latvian': { en: 'Latvian', lv: 'latviešu valodā' },
 
 	'ruler.label': { en: 'Timeline of the episode, {time} long', lv: 'Epizodes laika josla, garums {time}' },
-	'ruler.thisClip': { en: 'This clip', lv: 'Šis klips' },
 	'ruler.end': { en: 'End', lv: 'Beigas' },
 
 	'clip.topics': { en: 'Filed under', lv: 'Tēmas:' },

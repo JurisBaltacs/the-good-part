@@ -1,5 +1,5 @@
 <script lang="ts">
-	import EpisodeRuler from '#components/EpisodeRuler.svelte';
+	import EpisodeTimeline from '#components/EpisodeTimeline.svelte';
 	import Still from '#components/Still.svelte';
 	import TopicList from '#components/TopicList.svelte';
 	import { length, longDate } from '#lib/format.ts';
@@ -49,8 +49,7 @@
 			</ul>
 		</div>
 		<aside>
-			<p class="fig">{t('episode.clips')}<span>{t('episode.marked')}</span></p>
-			<EpisodeRuler {episode} {clips} />
+			<EpisodeTimeline {episode} {clips} />
 		</aside>
 	</div>
 </div>
@@ -172,11 +171,6 @@
 		margin-left: 26px;
 		padding-left: 24px;
 		border-left: 1px solid var(--line);
-	}
-
-	.fig {
-		height: 48px;
-		margin: 4px 0 8px;
 	}
 
 	@media (max-width: 980px) {

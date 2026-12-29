@@ -38,14 +38,14 @@
 			{#if mark.clip.slug === current}
 				<rect class="mark" x="4" y={mark.top} width="24" height={mark.height} />
 				<path class="lead strong" d="M29 {mark.middle}L46 {mark.label}" />
-				<text class="clip" x="52" y={mark.label + 5}>{t('ruler.thisClip')}</text>
+				<text class="clip" data-swap aria-current="true" x="52" y={mark.label + 5}>{mark.clip.title}</text>
 			{:else}
 				{const reach = $derived(Math.max(mark.height, REACH))}
 				<a href={href(`/clips/${mark.clip.slug}`)}>
 					<rect class="reach" x="0" y={mark.middle - reach / 2} width="50" height={reach} />
 					<rect class={['mark', { other: current }]} x="4" y={mark.top} width="24" height={mark.height} />
 					<path class="lead strong" d="M29 {mark.middle}L46 {mark.label}" />
-					<text class="clip link" x="52" y={mark.label + 5}>{mark.clip.title}</text>
+					<text class="clip" data-swap x="52" y={mark.label + 5}>{mark.clip.title}</text>
 				</a>
 			{/if}
 		{/each}
@@ -87,14 +87,8 @@
 		font-weight: 500;
 	}
 
-	.link {
-		text-decoration: underline;
-		text-decoration-color: var(--line);
-		text-underline-offset: 3px;
-	}
-
-	a:hover .link {
-		text-decoration-color: var(--ink);
+	a {
+		text-decoration: none;
 	}
 
 	.strip,
