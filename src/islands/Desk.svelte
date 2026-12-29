@@ -1,27 +1,33 @@
 <script lang="ts">
+	import { actions } from 'astro:actions';
 	import { tick } from 'svelte';
 	import ClipPlayer from '#components/ClipPlayer.svelte';
 	import TopicInput from '#components/TopicInput.svelte';
-	import { episodeOf, exampleDraft, podcastOf } from '#lib/content.ts';
+	import { exampleDraft } from '#lib/example.ts';
 	import { clock, length } from '#lib/format.ts';
 	import { openLibrary } from '#lib/library.svelte.ts';
-	import type { Clip } from '#lib/types.ts';
+	import { redrawPagesAhead } from '#lib/pages.ts';
+	import type { Catalogue, Draft } from '#lib/types.ts';
 
-	const library = openLibrary();
+	let { catalogue }: { catalogue: Catalogue } = $props();
+	const library = openLibrary(() => catalogue);
 
 	const example =
 		'https://www.youtube.com/watch?v=wveNmPTVGBw\nThe part about Latvia’s new generation of millionaires, about 19 minutes in. The interesting facts are about where the money came from, the €500,000 salary, and why people don’t like to talk about success.';
 
 	let message = $state('');
 	let sent = $state('');
-	let draft = $state<Clip>();
+	let draft = $state<Draft>();
 	let checking = $state(false);
+	let publishing = $state(false);
+	let failure = $state('');
 	let player = $state<ReturnType<typeof ClipPlayer>>();
 
 	const problem = $derived.by(() => {
 		if (!draft) return '';
 		const seconds = draft.end - draft.start;
 		if (!draft.title.trim()) return 'Give the clip a title.';
+		if (!draft.description.trim()) return 'Describe the clip.';
 		if (seconds < 180) return `The clip is ${length(Math.max(seconds, 0))}. Make it at least 3 minutes.`;
 		if (seconds > 600) return `The clip is ${length(seconds)}. Keep it under 10 minutes.`;
 		if (draft.points.filter((p) => p.trim()).length < 3) return 'Add at least three points.';
@@ -39,7 +45,7 @@
 
 	function nudge(edge: 'start' | 'end', by: number) {
 		if (!draft) return;
-		const limit = episodeOf(draft).duration;
+		const limit = library.episode(draft.episode)!.duration;
 		draft[edge] = Math.min(limit, Math.max(0, draft[edge] + by));
 	}
 
@@ -52,11 +58,35 @@
 		player?.play(from, to);
 	}
 
-	function publish() {
-		if (!draft || problem) return;
+	async function publish() {
+		if (!draft || problem || publishing) return;
 		const clean = $state.snapshot(draft);
-		const clip = library.publish({ ...clean, points: clean.points.filter((p) => p.trim()) });
-		location.assign(`/clips/${clip.slug}`);
+		publishing = true;
+		failure = '';
+		const { data, error } = await actions.publish({ ...clean, points: clean.points.filter((p) => p.trim()) });
+		if (data) return location.assign(`/clips/${data}`);
+		publishing = false;
+		failure = error?.message ?? '';
+	}
+
+	async function refile(clip: string, topics: string[]) {
+		failure = '';
+		if (topics.length === 0) {
+			failure = 'A clip needs at least one topic.';
+			return;
+		}
+		const { error } = await actions.setTopics({ clip, topics });
+		if (error) {
+			failure = error.message;
+			return;
+		}
+		library.setTopics(clip, topics);
+		redrawPagesAhead();
+	}
+
+	async function leave() {
+		await actions.signOut();
+		location.assign('/');
 	}
 
 	function discard() {
@@ -72,7 +102,7 @@
 			<div class="said"><p class="by">You</p><p class="text">{sent}</p></div>
 			<div class="said">
 				<p class="by">Agent</p>
-				<p>No agent is connected yet, so whatever you write, you’ll get this prepared example. Everything in the draft can be edited, and publishing it works in this browser.</p>
+				<p>No agent is connected yet, so whatever you write, you’ll get this prepared example. Everything in the draft can be edited, and publishing it puts it on the site for everyone.</p>
 			</div>
 		{:else}
 			<p class="intro">Paste a link to the episode. Then describe the part you want, roughly when it comes up if you remember, and what the interesting facts are about.</p>
@@ -89,8 +119,8 @@
 
 	<section class="draft" aria-label="Draft">
 		{#if draft}
-			{const episode = $derived(episodeOf(draft))}
-			<p class="fig">Draft<span>From {episode.title}, {podcastOf(episode).title}</span></p>
+			{const episode = $derived(library.episode(draft.episode)!)}
+			<p class="fig">Draft<span>From {episode.title}, {episode.podcast.title}</span></p>
 			<div class="times">
 				{#each ['start', 'end'] as const as edge (edge)}
 					<div>
@@ -124,9 +154,9 @@
 				</fieldset>
 				<TopicInput topics={draft.topics} onchange={(topics) => (draft!.topics = topics)} />
 			</div>
-			<p class="problem" aria-live="polite">{problem}</p>
+			<p class="problem" aria-live="polite">{problem || failure}</p>
 			<div class="row">
-				<button class="button strong" type="button" disabled={!!problem} onclick={publish}>Publish the clip</button>
+				<button class="button strong" type="button" disabled={!!problem || publishing} onclick={publish}>Publish the clip</button>
 				<button class="text-button" type="button" onclick={discard}>Discard the draft</button>
 			</div>
 		{:else}
@@ -137,12 +167,14 @@
 
 <section class="existing">
 	<h2>Topics on published clips</h2>
-	<p>A new topic gets its own page as soon as a clip uses it.</p>
+	<p>A new topic gets its own page as soon as a clip uses it. Changes are saved straight away.</p>
+	{#if !draft}<p class="problem" role="alert">{failure}</p>{/if}
 	<ul>
 		{#each library.clips as clip (clip.slug)}
-			<li><TopicInput label={clip.title} topics={clip.topics} onchange={(topics) => library.setTopics(clip.slug, topics)} /></li>
+			<li><TopicInput label={clip.title} topics={clip.topics} onchange={(topics) => refile(clip.slug, topics)} /></li>
 		{/each}
 	</ul>
+	<p class="leave"><button class="text-button" type="button" onclick={leave}>Sign out</button></p>
 </section>
 
 <style>
@@ -265,6 +297,10 @@
 		margin-top: 70px;
 		padding-top: 34px;
 		border-top: 1px solid var(--line);
+	}
+
+	.leave {
+		margin-top: 34px;
 	}
 
 	.existing ul {

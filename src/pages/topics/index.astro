@@ -2,14 +2,15 @@
 import Heading from '#components/Heading.astro';
 import TopicIndex from '#islands/TopicIndex.svelte';
 import Layout from '#layouts/Layout.astro';
+import { loadCatalogue } from '#lib/server/clips.ts';
 
-export const prerender = true;
+const catalogue = await loadCatalogue();
 ---
 
 <Layout title="Topics" description="Every topic the clips are about, from A to Z.">
 	<div class="sheet">
 		<Heading title="Topics" subtitle="Everything the clips are about, from A to Z" />
-		<TopicIndex client:load />
+		<TopicIndex catalogue={catalogue} client:load />
 	</div>
 </Layout>
 

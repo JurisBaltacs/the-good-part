@@ -52,7 +52,7 @@ export function loadYouTube(): Promise<YouTubeApi> {
 			loading = undefined;
 			reject(new Error('YouTube could not be reached'));
 		};
-		document.head.append(script);
+		document.head.appendChild(script);
 	});
 	return loading;
 }

@@ -1,7 +1,6 @@
 <footer class="sheet">
-	<p>A prototype. Comments and new clips are saved only in your browser.</p>
 	<p class="tools">
-		<a href="/new">New clip</a>
+		{Astro.locals.owner && <a href="/new">New clip</a>}
 		<button class="text-button" id="theme" type="button">
 			<span class="when-light">Switch to dark</span>
 			<span class="when-dark">Switch to light</span>
@@ -10,10 +9,13 @@
 </footer>
 
 <script>
+	import { redrawPagesAhead } from '#lib/pages.ts';
+
 	document.querySelector('#theme')?.addEventListener('click', () => {
 		const root = document.documentElement;
 		root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
 		localStorage.setItem('the-good-part/theme', root.dataset.theme);
+		redrawPagesAhead();
 	});
 </script>
 
@@ -23,7 +25,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
-		justify-content: space-between;
+		justify-content: flex-end;
 		gap: 4px 32px;
 		width: 100%;
 		margin-top: 90px;

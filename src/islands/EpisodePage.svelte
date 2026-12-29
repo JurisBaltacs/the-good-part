@@ -4,15 +4,15 @@
 	import Rule from '#components/Rule.svelte';
 	import Still from '#components/Still.svelte';
 	import TopicList from '#components/TopicList.svelte';
-	import { podcastOf } from '#lib/content.ts';
 	import { clock, count, longDate } from '#lib/format.ts';
 	import { openLibrary } from '#lib/library.svelte.ts';
 	import { pictureOf } from '#lib/stills.ts';
-	import type { Episode } from '#lib/types.ts';
+	import type { Catalogue } from '#lib/types.ts';
 
-	let { episode }: { episode: Episode } = $props();
-	const library = openLibrary();
-	const podcast = $derived(podcastOf(episode));
+	let { catalogue, slug }: { catalogue: Catalogue; slug: string } = $props();
+	const library = openLibrary(() => catalogue);
+	const episode = $derived(library.episode(slug)!);
+	const podcast = $derived(episode.podcast);
 	const clips = $derived(library.clipsFrom(episode.slug));
 	const topics = $derived([...new Set(clips.flatMap((clip) => clip.topics))]);
 </script>

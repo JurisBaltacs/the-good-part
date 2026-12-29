@@ -1,7 +1,5 @@
 <script lang="ts">
 	import { length } from '#lib/format.ts';
-	import { episodeOf, podcastOf } from '#lib/content.ts';
-	import { useLibrary } from '#lib/library.svelte.ts';
 	import { pictureOf } from '#lib/stills.ts';
 	import type { Clip } from '#lib/types.ts';
 	import ClipScale from './ClipScale.svelte';
@@ -9,10 +7,6 @@
 	import TopicList from './TopicList.svelte';
 
 	let { clip }: { clip: Clip } = $props();
-	const library = useLibrary();
-	const episode = $derived(episodeOf(clip));
-	const podcast = $derived(podcastOf(episode));
-	const comments = $derived(library.comments(clip.slug).length);
 </script>
 
 <li>
@@ -21,9 +15,9 @@
 		<h3 data-part="title"><a class="washed" href="/clips/{clip.slug}">{clip.title}</a></h3>
 		<p class="who" data-part="subtitle">{clip.subtitle}</p>
 		<div class="foot">
-			<ClipScale {episode} clips={[clip]} />
+			<ClipScale episode={clip.episode} clips={[clip]} />
 			<p class="meta">
-				{podcast.title}, {length(clip.end - clip.start)}{#if comments > 0}, {comments}&nbsp;{comments === 1 ? 'comment' : 'comments'}{/if}
+				{clip.episode.podcast.title}, {length(clip.end - clip.start)}{#if clip.comments > 0}, {clip.comments}&nbsp;{clip.comments === 1 ? 'comment' : 'comments'}{/if}
 			</p>
 			<p class="meta topics"><TopicList topics={clip.topics} /></p>
 		</div>

@@ -1,21 +1,31 @@
 <script lang="ts">
-	import { useLibrary } from '#lib/library.svelte.ts';
+	import { actions } from 'astro:actions';
+	import { redrawPagesAhead } from '#lib/pages.ts';
+	import type { Comment } from '#lib/types.ts';
 
-	let { clip, parent, ondone }: { clip: string; parent?: string; ondone?: () => void } = $props();
-	const library = useLibrary();
+	let { clip, parent, onpost }: { clip: string; parent?: string; onpost: (comment: Comment) => void } = $props();
 	const id = $props.id();
 
 	let text = $state('');
 	let name = $state('');
-	let posted = $state(false);
+	let sending = $state(false);
+	let status = $state('');
 
-	function submit(event: SubmitEvent) {
+	async function submit(event: SubmitEvent) {
 		event.preventDefault();
-		if (!text.trim()) return;
-		library.addComment(clip, text, name, parent);
+		if (!text.trim() || sending) return;
+		sending = true;
+		status = '';
+		const { data, error } = await actions.comment({ clip, parent, name, text }).catch(() => ({ data: undefined, error: undefined }));
+		sending = false;
+		if (!data) {
+			status = `${error?.message ?? 'The site could not be reached.'} Your text is still here.`;
+			return;
+		}
 		text = '';
-		posted = true;
-		ondone?.();
+		status = 'Your comment is up.';
+		onpost(data);
+		redrawPagesAhead();
 	}
 
 	function focusReply(node: HTMLTextAreaElement) {
@@ -25,15 +35,15 @@
 
 <form onsubmit={submit}>
 	<label class="label" for="{id}-text">{parent ? 'Your reply' : 'Add your thoughts'}</label>
-	<textarea class="field" id="{id}-text" rows={parent ? 2 : 3} bind:value={text} oninput={() => (posted = false)} {@attach focusReply} required></textarea>
+	<textarea class="field" id="{id}-text" rows={parent ? 2 : 3} bind:value={text} oninput={() => (status = '')} maxlength="5000" {@attach focusReply} required></textarea>
 	<div class="row">
 		<div class="name">
 			<label class="label" for="{id}-name">Name, if you want one</label>
 			<input class="field" id="{id}-name" bind:value={name} maxlength="40" autocomplete="nickname" placeholder="Anonymous" />
 		</div>
-		<button class="button" type="submit">{parent ? 'Post reply' : 'Post comment'}</button>
+		<button class="button" type="submit" disabled={sending}>{parent ? 'Post reply' : 'Post comment'}</button>
 	</div>
-	<p class="posted" aria-live="polite">{posted ? 'Your comment is up.' : ''}</p>
+	<p class="posted" aria-live="polite">{status}</p>
 </form>
 
 <style>

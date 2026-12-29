@@ -2,7 +2,6 @@ import { spawn } from 'node:child_process';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
-import { episodes, exampleDraft, publishedClips } from '../../src/lib/content.ts';
 
 const port = Number(process.env.PORT ?? 4181);
 const origins = new Set([`http://localhost:${port}`, `http://127.0.0.1:${port}`]);
@@ -10,12 +9,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const frames = new URL('../../src/lib/frames/', import.meta.url);
 const maxBytes = 5_000_000;
 
-const shots = [...publishedClips, exampleDraft].map((clip) => ({
-	name: clip.still ?? clip.slug,
-	title: clip.title,
-	start: clip.start,
-	video: episodes.find((episode) => episode.slug === clip.episode).youtube
-}));
+const shots = JSON.parse(await readFile(new URL('shots.json', import.meta.url), 'utf8'));
 
 async function body(request) {
 	const parts = [];
@@ -65,7 +59,7 @@ async function answer(request) {
 		return [204, 'text/plain', ''];
 	}
 	if (request.method === 'POST' && path === '/publish') {
-		await run(process.env.PUBLISH ?? 'pnpm build && systemctl --user restart the-good-part');
+		await run(process.env.PUBLISH ?? 'pnpm run deploy');
 		return [204, 'text/plain', ''];
 	}
 	return [404, 'text/plain', 'Not found'];

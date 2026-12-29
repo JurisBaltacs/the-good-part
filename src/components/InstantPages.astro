@@ -1,0 +1,54 @@
+---
+import { pageLinks } from '#lib/links.ts';
+
+const { pathname } = Astro.url;
+
+const rules = {
+	prerender: [
+		{ urls: pageLinks.map(({ href }) => href).filter((href) => href !== pathname), eagerness: 'immediate' },
+		{
+			where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/*\\?(.+)' } }, { not: { href_matches: '/new' } }] },
+			eagerness: 'eager'
+		}
+	]
+};
+---
+
+<script is:inline type="speculationrules" set:html={JSON.stringify(rules)} />
+<script>
+	import { prefetch } from 'astro:prefetch';
+	import { pageLinks } from '#lib/links.ts';
+
+	const drawsAhead = HTMLScriptElement.supports?.('speculationrules');
+	const fetched = new Set([location.pathname, '/new']);
+
+	function fetchAhead(link: Element | null) {
+		if (!(link instanceof HTMLAnchorElement) || link.origin !== location.origin) return;
+		if (link.search || fetched.has(link.pathname)) return;
+		fetched.add(link.pathname);
+		if (!drawsAhead) return prefetch(link.pathname);
+		const rules = document.createElement('script');
+		rules.type = 'speculationrules';
+		rules.textContent = JSON.stringify({ prefetch: [{ urls: [link.pathname], eagerness: 'immediate' }] });
+		document.body.appendChild(rules);
+	}
+
+	function fetchPointedAt({ target }: Event) {
+		if (target instanceof Element) fetchAhead(target.closest('a[href]'));
+	}
+
+	function fetchClipsOnScreen() {
+		const observer = new IntersectionObserver((entries) => {
+			for (const { isIntersecting, target } of entries) if (isIntersecting) fetchAhead(target);
+		});
+		for (const link of document.querySelectorAll('main a[href^="/clips/"]')) observer.observe(link);
+	}
+
+	if (!drawsAhead) {
+		for (const { href } of pageLinks) if (href !== location.pathname) prefetch(href);
+		for (const type of ['pointerover', 'touchstart', 'focusin']) addEventListener(type, fetchPointedAt, { passive: true });
+	}
+
+	if (document.prerendering) document.addEventListener('prerenderingchange', fetchClipsOnScreen, { once: true });
+	else fetchClipsOnScreen();
+</script>

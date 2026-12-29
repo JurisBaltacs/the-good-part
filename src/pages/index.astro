@@ -3,8 +3,10 @@ import Heading from '#components/Heading.astro';
 import Microphone from '#components/Microphone.astro';
 import ClipRows from '#islands/ClipRows.svelte';
 import Layout from '#layouts/Layout.astro';
+import { loadCatalogue } from '#lib/server/clips.ts';
 
 const description = 'Short clips from podcasts, each with its own page and its own conversation.';
+const catalogue = await loadCatalogue();
 ---
 
 <Layout description={description} share={{ type: 'website', title: 'Podcast clips worth talking about', description, image: '/microphone/og.jpg' }}>
@@ -15,7 +17,7 @@ const description = 'Short clips from podcasts, each with its own page and its o
 			</div>
 			<div class="mic"><Microphone /></div>
 		</div>
-		<ClipRows client:load />
+		<ClipRows catalogue={catalogue} client:load />
 	</div>
 </Layout>
 

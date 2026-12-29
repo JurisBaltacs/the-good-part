@@ -1,15 +1,17 @@
 ---
 import Heading from '#components/Heading.astro';
 import Desk from '#islands/Desk.svelte';
+import SignIn from '#islands/SignIn.svelte';
 import Layout from '#layouts/Layout.astro';
+import { loadCatalogue } from '#lib/server/clips.ts';
 
-export const prerender = true;
+const catalogue = Astro.locals.owner ? await loadCatalogue() : undefined;
 ---
 
 <Layout title="New clip" description="Prepare a new clip." listed={false}>
 	<div class="sheet">
-		<Heading title="New clip" subtitle="Say which part you mean, check the draft, then publish it" />
-		<Desk client:load />
+		<Heading title="New clip" subtitle={catalogue ? 'Say which part you mean, check the draft, then publish it' : 'Only the owner of this site can add clips'} />
+		{catalogue ? <Desk catalogue={catalogue} client:load /> : <SignIn client:load />}
 	</div>
 </Layout>
 

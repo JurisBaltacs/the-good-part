@@ -12,7 +12,7 @@ export interface Chapter {
 
 export interface Episode {
 	slug: string;
-	podcast: string;
+	podcast: Podcast;
 	short: string;
 	title: string;
 	speaker: string;
@@ -24,28 +24,41 @@ export interface Episode {
 
 export interface Clip {
 	slug: string;
-	plate: number;
-	episode: string;
+	episode: Episode;
 	title: string;
 	subtitle: string;
 	start: number;
 	end: number;
-	description: string;
-	points: string[];
 	topics: string[];
 	still?: string;
-	removed?: boolean;
+	removed: boolean;
+	comments: number;
 }
 
-export type Reaction = 'agree' | 'disagree' | 'new';
+export interface Notes {
+	description: string;
+	points: string[];
+}
+
+export type EpisodeRecord = Omit<Episode, 'podcast'> & { podcast: string };
+export type ClipRecord = Omit<Clip, 'episode'> & { episode: string };
+export type Draft = Omit<ClipRecord, 'slug' | 'removed' | 'comments'> & Notes;
+
+export interface Catalogue {
+	podcasts: Podcast[];
+	episodes: EpisodeRecord[];
+	clips: ClipRecord[];
+}
+
+export const reactions = ['agree', 'disagree', 'new'] as const;
+export type Reaction = (typeof reactions)[number];
 
 export interface Comment {
 	id: string;
-	clip: string;
 	parent?: string;
 	name: string;
 	text: string;
-	createdAt?: number;
-	sample?: boolean;
+	createdAt: number;
 	reactions: Record<Reaction, number>;
+	mine: Reaction[];
 }

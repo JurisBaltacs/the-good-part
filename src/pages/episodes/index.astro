@@ -2,14 +2,15 @@
 import Heading from '#components/Heading.astro';
 import EpisodeList from '#islands/EpisodeList.svelte';
 import Layout from '#layouts/Layout.astro';
+import { loadCatalogue } from '#lib/server/clips.ts';
 
-export const prerender = true;
+const catalogue = await loadCatalogue();
 ---
 
 <Layout title="Episodes" description="Every episode with a clip here.">
 	<div class="sheet">
 		<Heading title="Episodes" subtitle="Where the clips come from, and where in the episode they sit" />
-		<EpisodeList client:load />
+		<EpisodeList catalogue={catalogue} client:load />
 	</div>
 </Layout>
 

@@ -3,12 +3,14 @@
 	import { count } from '#lib/format.ts';
 	import { openLibrary } from '#lib/library.svelte.ts';
 	import { pictureOf } from '#lib/stills.ts';
-	import type { Clip } from '#lib/types.ts';
+	import type { Catalogue, Clip } from '#lib/types.ts';
+
+	let { catalogue }: { catalogue: Catalogue } = $props();
 
 	const ROWS = 6;
 	const CLIPS = 3;
 
-	const library = openLibrary();
+	const library = openLibrary(() => catalogue);
 	const biggest = $derived(library.topics.toSorted((a, b) => b.clips.length - a.clips.length).slice(0, ROWS));
 </script>
 

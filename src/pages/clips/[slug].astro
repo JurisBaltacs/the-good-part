@@ -1,19 +1,32 @@
 ---
 import ClipPage from '#islands/ClipPage.svelte';
 import Layout from '#layouts/Layout.astro';
-import { publishedClips } from '#lib/content.ts';
+import { Library } from '#lib/library.svelte.ts';
+import { loadCatalogue, loadNotes } from '#lib/server/clips.ts';
+import { loadComments } from '#lib/server/comments.ts';
+import { visitorOf } from '#lib/server/visitors.ts';
 import { pictureOf } from '#lib/stills.ts';
 
 const { slug = '' } = Astro.params;
 const { searchParams } = Astro.url;
-const clip = publishedClips.find((candidate) => candidate.slug === slug);
+const [catalogue, notes, comments] = await Promise.all([loadCatalogue(), loadNotes(slug), loadComments(slug, visitorOf(Astro.cookies))]);
+const clip = new Library(catalogue).clip(slug);
+if (!clip || !notes) return Astro.rewrite('/404');
 ---
 
 <Layout
-	title={clip?.title ?? 'Clip'}
-	description={clip ? `${clip.subtitle}. ${clip.description}` : 'A clip saved in your browser.'}
-	share={clip && { type: 'article', title: `${clip.title}: ${clip.subtitle}`, description: clip.description, image: pictureOf(clip).src }}
-	listed={Boolean(clip)}
+	title={clip.title}
+	description={`${clip.subtitle}. ${notes.description}`}
+	share={{ type: 'article', title: `${clip.title}: ${clip.subtitle}`, description: notes.description, image: pictureOf(clip).src }}
 >
-	<ClipPage slug={slug} logo={searchParams.has('logo')} removed={searchParams.has('removed')} client:load />
+	<ClipPage
+		catalogue={catalogue}
+		slug={slug}
+		notes={notes}
+		comments={comments}
+		owner={Astro.locals.owner}
+		logo={searchParams.has('logo')}
+		removed={searchParams.has('removed')}
+		client:load
+	/>
 </Layout>

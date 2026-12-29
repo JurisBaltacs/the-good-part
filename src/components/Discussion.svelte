@@ -1,44 +1,75 @@
 <script lang="ts">
-	import { useLibrary } from '#lib/library.svelte.ts';
+	import { actions } from 'astro:actions';
+	import { untrack } from 'svelte';
+	import { redrawPagesAhead } from '#lib/pages.ts';
 	import type { Comment, Reaction } from '#lib/types.ts';
 	import CommentForm from './CommentForm.svelte';
 
-	let { clip }: { clip: string } = $props();
-	const library = useLibrary();
+	let { clip, comments: loaded, owner }: { clip: string; comments: Comment[]; owner: boolean } = $props();
 
-	const reactions: { key: Reaction; label: string }[] = [
+	const labels: { key: Reaction; label: string }[] = [
 		{ key: 'agree', label: 'Agree' },
 		{ key: 'disagree', label: 'Disagree' },
 		{ key: 'new', label: 'New to me' }
 	];
 
 	let replyingTo = $state<string>();
-	const comments = $derived(library.comments(clip));
+	let comments = $state(untrack(() => loaded));
+	let problem = $state<{ comment: string; message: string }>();
 	const threads = $derived(comments.filter((comment) => !comment.parent));
 
 	function when(time: number): string {
-		return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(time);
+		return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(time);
+	}
+
+	function toggle(comment: Comment, reaction: Reaction) {
+		const on = !comment.mine.includes(reaction);
+		comment.mine = on ? [...comment.mine, reaction] : comment.mine.filter((mine) => mine !== reaction);
+		comment.reactions[reaction] += on ? 1 : -1;
+		return on;
+	}
+
+	async function react(comment: Comment, reaction: Reaction) {
+		problem = undefined;
+		const { error } = await actions.react({ comment: comment.id, reaction, on: toggle(comment, reaction) });
+		if (!error) return;
+		toggle(comment, reaction);
+		problem = { comment: comment.id, message: error.message };
+	}
+
+	async function remove(comment: Comment) {
+		if (!confirm(comment.parent ? 'Delete this reply?' : 'Delete this comment and its replies?')) return;
+		problem = undefined;
+		const { error } = await actions.deleteComment({ comment: comment.id });
+		if (error) {
+			problem = { comment: comment.id, message: error.message };
+			return;
+		}
+		comments = comments.filter(({ id, parent }) => id !== comment.id && parent !== comment.id);
+		redrawPagesAhead();
 	}
 </script>
 
 {#snippet entry(comment: Comment, thread: string)}
 	<article class="comment">
 		<p class="by">
-			{comment.name || 'Anonymous'}{#if comment.sample}<span>, sample comment</span>{:else if comment.createdAt}<span>, {when(comment.createdAt)}</span>{/if}
+			{comment.name || 'Anonymous'}<span>, {when(comment.createdAt)}</span>
 		</p>
 		<p class="text">{comment.text}</p>
 		<div class="actions">
-			{#each reactions as { key, label } (key)}
-				{const mine = $derived(library.reacted(comment.id, key))}
-				{const total = $derived(comment.reactions[key] + (mine ? 1 : 0))}
-				<button aria-pressed={mine} onclick={() => library.react(comment.id, key)}>
+			{#each labels as { key, label } (key)}
+				{const mine = $derived(comment.mine.includes(key))}
+				{const total = $derived(comment.reactions[key])}
+				<button aria-pressed={mine} onclick={() => react(comment, key)}>
 					{label}{#if total > 0}&nbsp;<b>{total}</b>{/if}
 				</button>
 			{/each}
 			<button class="reply" aria-expanded={replyingTo === comment.id} onclick={() => (replyingTo = replyingTo === comment.id ? undefined : comment.id)}>Reply</button>
+			{#if owner}<button onclick={() => remove(comment)}>Delete</button>{/if}
 		</div>
+		{#if problem?.comment === comment.id}<p class="by" role="alert">{problem.message}</p>{/if}
 		{#if replyingTo === comment.id}
-			<CommentForm {clip} parent={thread} ondone={() => (replyingTo = undefined)} />
+			<CommentForm {clip} parent={thread} onpost={(posted) => { comments.push(posted); replyingTo = undefined; }} />
 		{/if}
 	</article>
 {/snippet}
@@ -58,7 +89,7 @@
 			</li>
 		{/each}
 	</ol>
-	<div class="new"><CommentForm {clip} /></div>
+	<div class="new"><CommentForm {clip} onpost={(posted) => comments.push(posted)} /></div>
 </section>
 
 <style>

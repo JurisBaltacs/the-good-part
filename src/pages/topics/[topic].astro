@@ -1,13 +1,14 @@
 ---
 import TopicPage from '#islands/TopicPage.svelte';
 import Layout from '#layouts/Layout.astro';
-import { publishedClips } from '#lib/content.ts';
-import { slugify } from '#lib/format.ts';
+import { Library } from '#lib/library.svelte.ts';
+import { loadCatalogue } from '#lib/server/clips.ts';
 
-const { topic = '' } = Astro.params;
-const name = publishedClips.flatMap((clip) => clip.topics).find((candidate) => slugify(candidate) === topic);
+const catalogue = await loadCatalogue();
+const topic = new Library(catalogue).topic(Astro.params.topic ?? '');
+if (!topic) return Astro.rewrite('/404');
 ---
 
-<Layout title={name ?? 'Topic'} description={name ? `Podcast clips about ${name.toLowerCase()}.` : 'A topic saved in your browser.'} listed={Boolean(name)}>
-	<TopicPage slug={topic} client:load />
+<Layout title={topic.name} description={`Podcast clips about ${topic.name.toLowerCase()}.`}>
+	<TopicPage catalogue={catalogue} slug={topic.slug} client:load />
 </Layout>

@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { episodeOf, podcastOf } from '#lib/content.ts';
+	import { actions } from 'astro:actions';
 	import { length } from '#lib/format.ts';
 	import { useLibrary } from '#lib/library.svelte.ts';
 	import { logoOf, pictureOf } from '#lib/stills.ts';
-	import type { Clip } from '#lib/types.ts';
+	import type { Clip, Comment, Notes } from '#lib/types.ts';
 	import ClipPlayer from './ClipPlayer.svelte';
 	import Discussion from './Discussion.svelte';
 	import EpisodeRuler from './EpisodeRuler.svelte';
@@ -11,10 +11,19 @@
 	import Still from './Still.svelte';
 	import TopicList from './TopicList.svelte';
 
-	let { clip, logo = false, removed = false }: { clip: Clip; logo?: boolean; removed?: boolean } = $props();
+	interface Props {
+		clip: Clip;
+		notes: Notes;
+		comments: Comment[];
+		owner: boolean;
+		logo: boolean;
+		removed: boolean;
+	}
+
+	let { clip, notes, comments, owner, logo, removed }: Props = $props();
 	const library = useLibrary();
 
-	const episode = $derived(episodeOf(clip));
+	const episode = $derived(clip.episode);
 	const siblings = $derived(library.clipsFrom(episode.slug));
 	const picture = $derived(logo ? logoOf(clip) : pictureOf(clip));
 
@@ -34,9 +43,13 @@
 		return groups.slice(0, 2);
 	});
 
-	function discard() {
-		library.remove(clip.slug);
-		location.assign('/');
+	let problem = $state('');
+
+	async function discard() {
+		if (!confirm('Delete this clip and its whole discussion? This can’t be undone.')) return;
+		const { error } = await actions.deleteClip({ clip: clip.slug });
+		if (error) problem = error.message;
+		else location.assign('/');
 	}
 </script>
 
@@ -73,7 +86,7 @@
 	</div>
 
 	<div class="summary">
-		<p>{clip.description}</p>
+		<p>{notes.description}</p>
 		<svg viewBox="0 0 120 14" fill="none" stroke="currentColor" stroke-width=".9" aria-hidden="true">
 			<path d="M0 7H40M80 7H120M40 7C46 0 53 1 53 6S46 12 45 7S54 1 60 7S74 13 75 7S67 1 67 6S74 14 80 7M40 7C46 14 53 13 53 8M80 7C74 0 67 1 67 6" />
 			<circle cx="60" cy="7" r="2" />
@@ -83,12 +96,12 @@
 	<section class="points" aria-labelledby="points">
 		<h2 id="points">Points from the episode</h2>
 		<ul>
-			{#each clip.points as point (point)}<li>{point}</li>{/each}
+			{#each notes.points as point (point)}<li>{point}</li>{/each}
 		</ul>
 	</section>
 
 	<div class="below">
-		<Discussion clip={clip.slug} />
+		<Discussion clip={clip.slug} {comments} {owner} />
 		<div class="more">
 			{#if siblings.length > 1}
 				<h2>From the same episode</h2>
@@ -102,12 +115,12 @@
 				<h2>More on <a href="/topics/{topic.slug}">{topic.name.toLowerCase()}</a></h2>
 				<ul>
 					{#each clips as other (other.slug)}
-						<li><a href="/clips/{other.slug}">{other.title}</a><span>{podcastOf(episodeOf(other)).title}</span></li>
+						<li><a href="/clips/{other.slug}">{other.title}</a><span>{other.episode.podcast.title}</span></li>
 					{/each}
 				</ul>
 			{/each}
-			{#if library.isLocal(clip.slug)}
-				<p class="local">Only you can see this clip, because it’s saved in this browser. <button class="text-button" onclick={discard}>Delete it</button></p>
+			{#if owner}
+				<p class="local"><button class="text-button" onclick={discard}>Delete this clip</button> <span role="alert">{problem}</span></p>
 			{/if}
 		</div>
 	</div>

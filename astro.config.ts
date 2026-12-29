@@ -1,11 +1,11 @@
-import node from '@astrojs/node';
+import cloudflare from '@astrojs/cloudflare';
 import svelte from '@astrojs/svelte';
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-	site: 'http://100.110.119.134:4180',
 	output: 'server',
-	adapter: node({ mode: 'standalone' }),
+	adapter: cloudflare({ imageService: 'passthrough' }),
+	session: false,
 	integrations: [svelte()],
-	prefetch: { prefetchAll: true }
+	prefetch: { prefetchAll: false }
 });

@@ -8,6 +8,7 @@ import italic from '@fontsource/eb-garamond/files/eb-garamond-latin-400-italic.w
 import regular from '@fontsource/eb-garamond/files/eb-garamond-latin-400-normal.woff2?url';
 import medium from '@fontsource/eb-garamond/files/eb-garamond-latin-500-normal.woff2?url';
 import ClipTransition from '#components/ClipTransition.astro';
+import InstantPages from '#components/InstantPages.astro';
 import Footer from '#components/Footer.astro';
 import Header from '#components/Header.astro';
 import { pageTitle } from '#lib/format.ts';
@@ -37,21 +38,30 @@ const { title, description, share, listed = true } = Astro.props;
 					<meta property="og:type" content={share.type} />
 					<meta property="og:title" content={share.title} />
 					<meta property="og:description" content={share.description} />
-					<meta property="og:image" content={new URL(share.image, Astro.site).href} />
+					<meta property="og:image" content={new URL(share.image, Astro.url).href} />
 				</Fragment>
 			)
 		}
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		{[regular, italic, medium].map((font) => <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />)}
+		<link rel="preconnect" href="https://i.ytimg.com" />
 		<ClipTransition />
 		<script is:inline>
-			try {
-				const saved = localStorage.getItem('the-good-part/theme');
-				const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-				document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-			} catch {
-				document.documentElement.dataset.theme = 'light';
-			}
+			(() => {
+				function applyTheme() {
+					try {
+						const saved = localStorage.getItem('the-good-part/theme');
+						const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+						document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+					} catch {
+						document.documentElement.dataset.theme = 'light';
+					}
+				}
+				applyTheme();
+				addEventListener('storage', applyTheme);
+				addEventListener('pageshow', applyTheme);
+				document.addEventListener('prerenderingchange', applyTheme);
+			})();
 		</script>
 	</head>
 	<body>
@@ -63,6 +73,7 @@ const { title, description, share, listed = true } = Astro.props;
 			<Footer />
 			<div id="end"></div>
 		</div>
+		<InstantPages />
 	</body>
 </html>
 

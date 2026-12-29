@@ -248,34 +248,3 @@ textarea.field {
 		transition-duration: 0.01ms !important;
 	}
 }
-
-@media (prefers-reduced-motion: no-preference) {
-	@view-transition {
-		navigation: auto;
-	}
-}
-
-::view-transition-group(*) {
-	animation-duration: 0.5s;
-	animation-timing-function: cubic-bezier(0.4, 0, 0.15, 1);
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-	animation-duration: 0.35s;
-}
-
-::view-transition-new(clip-picture):only-child {
-	animation: clip-arrives 0.5s cubic-bezier(0.4, 0, 0.15, 1) both;
-}
-
-::view-transition-old(clip-picture):only-child {
-	animation: clip-arrives 0.35s cubic-bezier(0.4, 0, 0.15, 1) reverse both;
-}
-
-@keyframes clip-arrives {
-	from {
-		opacity: 0;
-		transform: scale(0.88);
-	}
-}

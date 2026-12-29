@@ -2,11 +2,14 @@
 	import { onMount } from 'svelte';
 	import { count } from '#lib/format.ts';
 	import { openLibrary, type Topic } from '#lib/library.svelte.ts';
+	import type { Catalogue } from '#lib/types.ts';
+
+	let { catalogue }: { catalogue: Catalogue } = $props();
 
 	const ALPHABET = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 	const NUMBERS = '0–9';
 
-	const library = openLibrary();
+	const library = openLibrary(() => catalogue);
 	let wanted = $state('');
 
 	const groups = $derived.by(() => {
@@ -36,10 +39,10 @@
 
 <div class="index">
 	<nav aria-label="Topics by first letter">
-		<a class="all" href="/topics" onclick={(event) => choose(event, '')} data-astro-prefetch="false" aria-current={chosen ? undefined : 'true'}>All</a>
+		<a class="all" href="/topics" onclick={(event) => choose(event, '')} aria-current={chosen ? undefined : 'true'}>All</a>
 		{#each letters as letter (letter)}
 			{#if groups.has(letter)}
-				<a href="/topics?letter={encodeURIComponent(letter)}" onclick={(event) => choose(event, letter)} data-astro-prefetch="false" aria-current={chosen === letter ? 'true' : undefined}>{letter}</a>
+				<a href="/topics?letter={encodeURIComponent(letter)}" onclick={(event) => choose(event, letter)} aria-current={chosen === letter ? 'true' : undefined}>{letter}</a>
 			{:else}
 				<span aria-hidden="true">{letter}</span>
 			{/if}

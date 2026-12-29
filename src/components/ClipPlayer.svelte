@@ -65,7 +65,7 @@
 
 	function open(YT: Awaited<ReturnType<typeof loadYouTube>>, from: number, until: number): YouTubePlayer {
 		const target = document.createElement('div');
-		holder.append(target);
+		holder.appendChild(target);
 		return new YT.Player(target, {
 			width: '100%',
 			height: '100%',

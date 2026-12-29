@@ -1,20 +1,20 @@
 <script lang="ts">
-	import Missing from '#components/Missing.svelte';
 	import Plate from '#components/Plate.svelte';
-	import { pageTitle } from '#lib/format.ts';
 	import { openLibrary } from '#lib/library.svelte.ts';
+	import type { Catalogue, Comment, Notes } from '#lib/types.ts';
 
-	let { slug, logo, removed }: { slug: string; logo: boolean; removed: boolean } = $props();
-	const library = openLibrary();
-	const clip = $derived(library.clip(slug));
+	interface Props {
+		catalogue: Catalogue;
+		slug: string;
+		notes: Notes;
+		comments: Comment[];
+		owner: boolean;
+		logo: boolean;
+		removed: boolean;
+	}
 
-	$effect(() => {
-		if (clip) document.title = pageTitle(clip.title);
-	});
+	let { catalogue, slug, ...rest }: Props = $props();
+	const library = openLibrary(() => catalogue);
 </script>
 
-{#if clip}
-	<Plate {clip} {logo} {removed} />
-{:else}
-	<Missing what="There’s no clip at this address." href="/" link="See all clips" />
-{/if}
+<Plate clip={library.clip(slug)!} {...rest} />

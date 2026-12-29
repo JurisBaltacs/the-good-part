@@ -1,4 +1,3 @@
-import { episodeOf, podcastOf } from './content.ts';
 import type { Clip } from './types.ts';
 
 const captured = import.meta.glob<string>('./frames/*.jpg', { eager: true, query: '?url', import: 'default' });
@@ -23,7 +22,7 @@ export interface Picture {
 }
 
 export function logoOf(clip: Clip): Picture {
-	const podcast = podcastOf(episodeOf(clip));
+	const { podcast } = clip.episode;
 	return { src: podcast.logo, alt: `${podcast.title} logo`, logo: true };
 }
 
@@ -32,6 +31,5 @@ export function pictureOf(clip: Clip): Picture {
 	const frame = captured[`./frames/${name}.jpg`];
 	const src = frame ?? (standIns[name] && `https://i.ytimg.com/vi/${standIns[name]}.jpg`);
 	if (!src) return logoOf(clip);
-	const episode = episodeOf(clip);
-	return { src, alt: `Still from ${podcastOf(episode).title}, ${episode.short}`, logo: false };
+	return { src, alt: `Still from ${clip.episode.podcast.title}, ${clip.episode.short}`, logo: false };
 }

@@ -1,22 +1,23 @@
 <script lang="ts">
 	import ClipScale from '#components/ClipScale.svelte';
 	import Still from '#components/Still.svelte';
-	import { episodes, podcasts } from '#lib/content.ts';
 	import { longDate } from '#lib/format.ts';
 	import { openLibrary } from '#lib/library.svelte.ts';
 	import { pictureOf } from '#lib/stills.ts';
+	import type { Catalogue } from '#lib/types.ts';
 
-	const library = openLibrary();
+	let { catalogue }: { catalogue: Catalogue } = $props();
+	const library = openLibrary(() => catalogue);
 </script>
 
-{#each podcasts as podcast (podcast.slug)}
+{#each library.podcasts as podcast (podcast.slug)}
 	<section>
 		<div class="show">
 			<h2>{podcast.title}</h2>
 			<p>In {podcast.language}</p>
 		</div>
 		<ul>
-			{#each episodes.filter((episode) => episode.podcast === podcast.slug) as episode (episode.slug)}
+			{#each library.episodes.filter((episode) => episode.podcast.slug === podcast.slug) as episode (episode.slug)}
 				{const clips = $derived(library.clipsFrom(episode.slug))}
 				<li>
 					{#if clips.length > 0}

@@ -1,12 +1,13 @@
 ---
 import EpisodePage from '#islands/EpisodePage.svelte';
 import Layout from '#layouts/Layout.astro';
-import { episodeBySlug } from '#lib/content.ts';
+import { loadCatalogue } from '#lib/server/clips.ts';
 
-const episode = episodeBySlug(Astro.params.slug ?? '');
-if (!episode) return new Response(null, { status: 404 });
+const catalogue = await loadCatalogue();
+const episode = catalogue.episodes.find(({ slug }) => slug === Astro.params.slug);
+if (!episode) return Astro.rewrite('/404');
 ---
 
 <Layout title={episode.short} description={`Clips from ${episode.title}`}>
-	<EpisodePage episode={episode} client:load />
+	<EpisodePage catalogue={catalogue} slug={episode.slug} client:load />
 </Layout>
