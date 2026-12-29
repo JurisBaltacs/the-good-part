@@ -129,7 +129,7 @@
 <style>
 	.plate {
 		display: grid;
-		grid-template-columns: min(100% - 300px, max(480px, (100svh - 236px) * 16 / 9)) minmax(0, 1fr);
+		grid-template-columns: min(100% - 300px, max(480px, (100svh - 252px) * 16 / 9)) minmax(0, 1fr);
 		margin-top: 8px;
 	}
 

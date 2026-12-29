@@ -1,5 +1,5 @@
 ---
-import Heading from '#components/Heading.astro';
+import Microphone from '#components/Microphone.astro';
 import Layout from '#layouts/Layout.astro';
 ---
 
@@ -7,7 +7,13 @@ import Layout from '#layouts/Layout.astro';
 	<div class="sheet">
 		<div class="plate">
 			<div>
-				<Heading title="About" subtitle="I listen to a lot of podcasts, and I’d like to talk about them" />
+				<div class="hero">
+					<div class="words">
+						<h1 class="washed display">About</h1>
+						<p class="sub">I listen to a lot of podcasts, and I’d like to talk about them</p>
+					</div>
+					<div class="mic"><Microphone /></div>
+				</div>
 				<div class="prose">
 					<p>I finish a podcast full of thoughts, and there’s usually nobody around who has heard the same one. That’s a shame, because the good ones deserve a conversation.</p>
 					<p>Posting the episode on social media doesn’t fix it. Few people will start a two-hour episode because of a post, and by the next day the post and its replies have disappeared under everything else.</p>
@@ -36,19 +42,62 @@ import Layout from '#layouts/Layout.astro';
 </Layout>
 
 <style>
+	.hero {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: start;
+		max-width: 693px;
+		margin-bottom: 20px;
+	}
+
+	.words {
+		position: relative;
+		z-index: 1;
+	}
+
+	.sub {
+		max-width: 17em;
+		margin-top: 16px;
+		font-size: 23px;
+		line-height: 1.36;
+		text-wrap: balance;
+	}
+
+	.mic {
+		width: clamp(120px, 11vw, 140px);
+		margin-right: 10px;
+		background: radial-gradient(closest-side, var(--glow), transparent);
+	}
+
+	@media (max-width: 560px) {
+		.hero {
+			align-items: center;
+			margin-bottom: 26px;
+		}
+
+		.words {
+			display: contents;
+		}
+
+		.sub {
+			grid-row: 2;
+			grid-column: 1 / -1;
+		}
+
+		.mic {
+			width: 60px;
+			margin-right: 0;
+		}
+	}
+
 	.plate {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 330px;
 		margin-top: 20px;
 	}
 
-	.plate :global(.sub) {
-		max-width: 20em;
-	}
-
 	.prose {
 		max-width: 33em;
-		margin-top: 32px;
 		font-size: 21px;
 		line-height: 1.5;
 		text-wrap: pretty;

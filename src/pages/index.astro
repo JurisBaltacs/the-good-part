@@ -1,6 +1,4 @@
 ---
-import Heading from '#components/Heading.astro';
-import Microphone from '#components/Microphone.astro';
 import ClipRows from '#islands/ClipRows.svelte';
 import Layout from '#layouts/Layout.astro';
 import { loadCatalogue } from '#lib/server/clips.ts';
@@ -9,58 +7,30 @@ const description = 'Short clips from podcasts, each with its own page and its o
 const catalogue = await loadCatalogue();
 ---
 
-<Layout description={description} share={{ type: 'website', title: 'Podcast clips worth talking about', description, image: '/microphone/og.jpg' }}>
+<Layout description={description} share={{ type: 'website', title: 'Podcast details', description, image: '/microphone/og.jpg' }}>
 	<div class="sheet">
-		<div class="hero">
-			<div class="words">
-				<Heading title="Podcast clips worth talking about" subtitle="Every page here holds one part of one episode, three to ten minutes long, and the conversation about it." />
-			</div>
-			<div class="mic"><Microphone /></div>
+		<div class="opening">
+			<h1 class="washed display">Podcast details</h1>
+			<p class="sub">Every page here holds one part of one episode, three to ten minutes long, and the conversation about it.</p>
 		</div>
 		<ClipRows catalogue={catalogue} client:load />
 	</div>
 </Layout>
 
 <style>
-	.hero {
-		display: grid;
-		grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-		margin: 20px 0 36px;
+	.opening {
+		margin: 20px 0 32px;
 	}
 
-	.words {
-		position: relative;
-		z-index: 1;
+	h1 {
+		font-size: clamp(38px, 6.1vw, 88px);
 	}
 
-	.words :global(h1) {
-		font-size: clamp(46px, 6.1vw, 88px);
-	}
-
-	.words :global(.sub) {
-		max-width: 17em;
-		margin-top: 20px;
+	.sub {
+		max-width: 28em;
+		margin-top: 14px;
 		font-size: 23px;
 		line-height: 1.36;
 		text-wrap: pretty;
-	}
-
-	.mic {
-		position: relative;
-		place-self: end center;
-		width: min(330px, 100%);
-		margin-bottom: -14px;
-		background: radial-gradient(closest-side, var(--glow), transparent);
-	}
-
-	@media (max-width: 560px) {
-		.hero {
-			grid-template-columns: 1fr;
-		}
-
-		.mic {
-			width: min(250px, 76%);
-			margin: 14px 0 22px;
-		}
 	}
 </style>
