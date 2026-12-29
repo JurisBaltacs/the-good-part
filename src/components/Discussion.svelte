@@ -96,6 +96,7 @@
 	.empty {
 		margin-top: 12px;
 		font-style: italic;
+		color: var(--soft);
 	}
 
 	li + li {

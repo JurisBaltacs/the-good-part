@@ -10,6 +10,7 @@
 	--stain: url('/paper/stain_light.webp');
 	--wash: url('/paper/wash_light.webp');
 	--ruled: rgb(90 74 44 / 0.16);
+	--card: rgb(255 252 242 / 0.5);
 	--glow: rgb(255 250 238 / 0.6);
 	--strip-a: #fbf4e4;
 	--strip-b: #efe5d0;
@@ -33,6 +34,7 @@
 	--stain: url('/paper/stain_dark.webp');
 	--wash: url('/paper/wash_dark.webp');
 	--ruled: rgb(220 214 180 / 0.13);
+	--card: rgb(236 227 204 / 0.04);
 	--glow: rgb(150 168 122 / 0.27);
 	--strip-a: #d9d0b8;
 	--strip-b: #b9b196;
@@ -182,6 +184,15 @@ button {
 
 .button:hover:not(:disabled) {
 	background: var(--ruled);
+}
+
+.button.filled {
+	color: var(--paper);
+	background: var(--ink);
+}
+
+.button.filled:hover:not(:disabled) {
+	background: color-mix(in srgb, var(--ink) 86%, var(--paper));
 }
 
 .button:disabled {

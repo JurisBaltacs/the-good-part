@@ -25,6 +25,7 @@
 
 	const episode = $derived(clip.episode);
 	const siblings = $derived(library.clipsFrom(episode.slug));
+	const others = $derived(siblings.filter((sibling) => sibling.slug !== clip.slug));
 	const picture = $derived(logo ? logoOf(clip) : pictureOf(clip));
 
 	let unavailable = $state(false);
@@ -102,23 +103,28 @@
 
 	<div class="below">
 		<Discussion clip={clip.slug} {comments} {owner} />
-		<div class="more">
-			{#if siblings.length > 1}
-				<h2>From the same episode</h2>
-				<ul>
-					{#each siblings.filter((c) => c.slug !== clip.slug) as other (other.slug)}
-						<li><a href="/clips/{other.slug}">{other.title}</a><span>{other.subtitle}</span></li>
+		<div>
+			{#if others.length > 0 || related.length > 0}
+				<section class="more" aria-labelledby="more">
+					<h2 id="more">More clips</h2>
+					{#if others.length > 0}
+						<h3>From the same episode</h3>
+						<ul>
+							{#each others as other (other.slug)}
+								<li><a href="/clips/{other.slug}">{other.title}</a><span>{other.subtitle}</span></li>
+							{/each}
+						</ul>
+					{/if}
+					{#each related as { topic, clips } (topic.slug)}
+						<h3>More on <a href="/topics/{topic.slug}">{topic.name.toLowerCase()}</a></h3>
+						<ul>
+							{#each clips as other (other.slug)}
+								<li><a href="/clips/{other.slug}">{other.title}</a><span>{other.episode.podcast.title}</span></li>
+							{/each}
+						</ul>
 					{/each}
-				</ul>
+				</section>
 			{/if}
-			{#each related as { topic, clips } (topic.slug)}
-				<h2>More on <a href="/topics/{topic.slug}">{topic.name.toLowerCase()}</a></h2>
-				<ul>
-					{#each clips as other (other.slug)}
-						<li><a href="/clips/{other.slug}">{other.title}</a><span>{other.episode.podcast.title}</span></li>
-					{/each}
-				</ul>
-			{/each}
 			{#if owner}
 				<p class="local"><button class="text-button" onclick={discard}>Delete this clip</button> <span role="alert">{problem}</span></p>
 			{/if}
@@ -239,24 +245,41 @@
 
 	.below {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) 274px;
-		gap: 0 52px;
+		grid-template-columns: minmax(0, 1fr) 310px;
+		gap: 0 56px;
 		margin-top: 60px;
 		padding-top: 34px;
 		border-top: 1px solid var(--line);
 	}
 
+	.more {
+		overflow: hidden;
+		border: 1px solid var(--line);
+		border-radius: 3px;
+		background: var(--card);
+	}
+
 	.more h2 {
-		font-size: 23px;
+		padding: 16px 20px 14px;
+		font-size: 27px;
+	}
+
+	.more h3 {
+		padding: 9px 20px;
+		border: solid var(--line);
+		border-width: 1px 0;
+		background: var(--ruled);
+		font-size: 19px;
+		line-height: 1.1;
 	}
 
 	.more ul {
-		margin: 10px 0 34px;
+		padding: 4px 20px 6px;
 	}
 
 	.more li {
-		padding: 9px 0;
-		line-height: 1.3;
+		padding: 11px 0;
+		line-height: 1.25;
 	}
 
 	.more li + li {
@@ -265,16 +288,23 @@
 
 	.more li a {
 		font-size: 20px;
+		text-decoration-color: transparent;
+	}
+
+	.more li a:hover {
+		text-decoration-color: currentColor;
 	}
 
 	.more li span {
 		display: block;
-		font-size: 17px;
+		margin-top: 2px;
+		font-size: 16px;
 		font-style: italic;
 		color: var(--soft);
 	}
 
 	.local {
+		margin-top: 20px;
 		font-style: italic;
 	}
 

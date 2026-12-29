@@ -41,7 +41,7 @@
 			<label class="label" for="{id}-name">Name, if you want one</label>
 			<input class="field" id="{id}-name" bind:value={name} maxlength="40" autocomplete="nickname" placeholder="Anonymous" />
 		</div>
-		<button class="button" type="submit" disabled={sending}>{parent ? 'Post reply' : 'Post comment'}</button>
+		<button class="button filled" type="submit" disabled={sending}>{parent ? 'Post reply' : 'Post comment'}</button>
 	</div>
 	<p class="posted" aria-live="polite">{status}</p>
 </form>
