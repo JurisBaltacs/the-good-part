@@ -54,7 +54,7 @@
 				{#if !chosen}<h2>{letter}</h2>{/if}
 				<ul>
 					{#each topics as topic (topic.slug)}
-						<li><a href="/topics/{topic.slug}">{topic.name}</a> <i aria-label={count(topic.clips.length, 'clip')}>{topic.clips.length}</i></li>
+						<li><a href="/topics/{topic.slug}">{topic.name}</a> <span class="count" aria-label={count(topic.clips.length, 'clip')}>{topic.clips.length}</span></li>
 					{/each}
 				</ul>
 			</section>
@@ -86,7 +86,6 @@
 
 	nav .all {
 		padding-left: 0;
-		font-style: italic;
 	}
 
 	nav a,
@@ -137,7 +136,7 @@
 		overflow-wrap: anywhere;
 	}
 
-	i {
+	.count {
 		margin-left: 4px;
 		font-size: 17px;
 		color: var(--soft);

@@ -70,7 +70,6 @@
 	}
 
 	.who {
-		font-style: italic;
 		font-size: 20px;
 		line-height: 1.25;
 		margin: 6px 0 18px;
@@ -92,7 +91,6 @@
 		z-index: 1;
 		width: fit-content;
 		margin-top: 3px;
-		font-style: italic;
 	}
 
 	@media (max-width: 620px) {

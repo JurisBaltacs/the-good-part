@@ -66,7 +66,6 @@
 		padding-left: 10px;
 		border: 1px solid var(--line);
 		border-radius: 2px;
-		font-style: italic;
 		line-height: 30px;
 	}
 

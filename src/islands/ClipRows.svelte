@@ -93,7 +93,6 @@
 	}
 
 	.row p {
-		font-style: italic;
 		color: var(--soft);
 	}
 

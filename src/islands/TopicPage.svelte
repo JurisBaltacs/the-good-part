@@ -51,7 +51,6 @@
 	.alongside {
 		max-width: 46em;
 		margin-top: 26px;
-		font-style: italic;
 	}
 
 	section {
@@ -76,7 +75,6 @@
 		margin-left: 14px;
 		font-size: 20px;
 		font-weight: 400;
-		font-style: italic;
 		color: var(--soft);
 	}
 

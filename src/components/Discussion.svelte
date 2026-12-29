@@ -95,8 +95,7 @@
 <style>
 	.empty {
 		margin-top: 12px;
-		font-style: italic;
-		color: var(--soft);
+		font-size: 21px;
 	}
 
 	li + li {
@@ -111,10 +110,6 @@
 		margin-left: 10px;
 		padding-left: 24px;
 		border-left: 1px solid var(--line);
-	}
-
-	.by {
-		font-style: italic;
 	}
 
 	.by span {
@@ -153,10 +148,6 @@
 	.actions [aria-pressed='true'] {
 		color: var(--ink);
 		box-shadow: inset 0 -8px 0 -5px var(--red);
-	}
-
-	.actions .reply {
-		font-style: italic;
 	}
 
 	.new {

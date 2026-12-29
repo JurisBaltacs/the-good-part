@@ -52,7 +52,6 @@
 	}
 
 	.show p {
-		font-style: italic;
 		color: var(--soft);
 	}
 
@@ -87,7 +86,6 @@
 
 	.full {
 		margin: 4px 0 18px;
-		font-style: italic;
 		line-height: 1.35;
 		color: var(--soft);
 	}

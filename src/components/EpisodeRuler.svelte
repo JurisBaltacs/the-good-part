@@ -62,12 +62,12 @@
 	}
 
 	text {
-		font: italic 15.5px var(--serif);
+		font: 16.5px var(--serif);
 		fill: var(--ink);
 	}
 
 	.time {
-		fill: var(--soft);
+		fill: var(--detail);
 	}
 
 	.moments {
@@ -82,6 +82,7 @@
 
 	.clip {
 		font-size: 19px;
+		font-weight: 500;
 	}
 
 	.link {

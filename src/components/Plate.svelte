@@ -171,7 +171,6 @@
 		flex-wrap: wrap;
 		row-gap: 6px;
 		margin: 16px -20px 0 -21px;
-		font-style: italic;
 		font-size: 20px;
 		line-height: 1.36;
 		clip-path: inset(-6px -6px -6px 21px);
@@ -213,7 +212,6 @@
 	.summary p {
 		max-width: 31em;
 		margin: 0 auto;
-		font-style: italic;
 		font-size: clamp(22px, 2.3vw, 27px);
 		line-height: 1.34;
 		text-wrap: pretty;
@@ -287,7 +285,8 @@
 	}
 
 	.more li a {
-		font-size: 20px;
+		font-size: 21px;
+		font-weight: 500;
 		text-decoration-color: transparent;
 	}
 
@@ -298,14 +297,12 @@
 	.more li span {
 		display: block;
 		margin-top: 2px;
-		font-size: 16px;
-		font-style: italic;
-		color: var(--soft);
+		font-size: 18px;
+		color: var(--detail);
 	}
 
 	.local {
 		margin-top: 20px;
-		font-style: italic;
 	}
 
 	@media (max-width: 820px) {

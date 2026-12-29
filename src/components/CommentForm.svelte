@@ -47,6 +47,10 @@
 </form>
 
 <style>
+	.label {
+		font-style: italic;
+	}
+
 	.row {
 		display: flex;
 		flex-wrap: wrap;
@@ -63,6 +67,5 @@
 	.posted {
 		min-height: 1.5em;
 		margin-top: 6px;
-		font-style: italic;
 	}
 </style>

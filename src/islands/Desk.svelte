@@ -202,7 +202,6 @@
 	}
 
 	.by {
-		font-style: italic;
 		color: var(--soft);
 	}
 
@@ -281,7 +280,6 @@
 	.problem {
 		min-height: 1.5em;
 		margin-top: 18px;
-		font-style: italic;
 	}
 
 	.strong {

@@ -39,7 +39,6 @@
 		position: absolute;
 		top: 14px;
 		left: 0;
-		font-style: italic;
 		font-size: 15px;
 		line-height: 1;
 		color: var(--soft);

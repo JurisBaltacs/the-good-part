@@ -74,7 +74,6 @@
 	}
 
 	.notes {
-		font-style: italic;
 		font-size: 20px;
 		line-height: 1.36;
 	}

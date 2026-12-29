@@ -36,6 +36,5 @@
 
 	p {
 		margin-top: 12px;
-		font-style: italic;
 	}
 </style>

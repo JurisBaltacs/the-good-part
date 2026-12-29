@@ -188,7 +188,6 @@
 		gap: 0 20px;
 		min-height: 42px;
 		margin-top: 4px;
-		font-style: italic;
 	}
 
 	@media (max-width: 480px) {
