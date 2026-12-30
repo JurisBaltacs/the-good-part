@@ -65,7 +65,7 @@
 {/snippet}
 
 <section aria-labelledby="discussion">
-	<h2 id="discussion">{t('discussion.title')}</h2>
+	<h2 id="discussion" tabindex="-1">{t('discussion.title')}</h2>
 	{#if threads.length === 0}
 		<p class="empty">{t('discussion.empty')}</p>
 	{/if}

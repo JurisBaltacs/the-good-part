@@ -56,6 +56,8 @@
 	}
 
 	.back svg {
+		width: 32px;
+		height: 32px;
 		fill: none;
 		stroke: var(--on-red);
 		stroke-linecap: round;

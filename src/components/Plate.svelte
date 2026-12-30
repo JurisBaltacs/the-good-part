@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { length, slugify } from '#lib/format.ts';
 	import { useLibrary } from '#lib/library.svelte.ts';
+	import { followInPage } from '#lib/scroll.ts';
 	import { logoOf, pictureOf } from '#lib/stills.ts';
 	import type { Clip, Comment, Notes } from '#lib/types.ts';
 	import ClipPlayer from './ClipPlayer.svelte';
@@ -48,7 +49,17 @@
 	<ul class="facts">
 		<li>{length(clip.end - clip.start)}</li>
 		{#if clip.topics.length > 0}<li>{t('clip.topics')} <TopicList topics={clip.topics} /></li>{/if}
-		{#if !clip.draft}<li><a class="join" href="#discussion">{t('clip.join')}</a></li>{/if}
+		{#if !clip.draft}
+			<li class="join">
+				<a href="#discussion" onclick={followInPage}>
+					<svg viewBox="0 0 34 32" aria-hidden="true">
+						<path class="bubble" d="M17 2.2C26 2.1 32 7 31.9 13.6C31.8 20.2 26 24.6 17.6 24.7C15.9 24.7 14.4 24.6 13 24.2C11 26.6 8.2 28.6 5 29.6C6.4 27.4 7 25 6.9 22.2C3.9 20.2 2.1 17.2 2.1 13.6C2.1 7 8 2.3 17 2.2Z" />
+						<path class="down" d="M11.4 11Q14.6 13.6 17 17Q19.4 13.6 22.6 11" />
+					</svg>
+					<span>{t('clip.join')}</span>
+				</a>
+			</li>
+		{/if}
 	</ul>
 {/snippet}
 
@@ -173,8 +184,48 @@
 		border-left: 1px solid var(--line);
 	}
 
-	.join {
-		padding-block: 8px;
+	.facts .join {
+		margin-left: auto;
+		border: 0;
+	}
+
+	.join a {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 11px;
+		text-decoration: none;
+	}
+
+	.join a::after {
+		content: '';
+		position: absolute;
+		inset: -8px;
+	}
+
+	.join a:hover span {
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+	}
+
+	.join svg {
+		flex: none;
+		width: 34px;
+		height: 32px;
+		margin-block: -3px -2px;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.bubble {
+		fill: var(--red);
+		stroke: #2b231b;
+	}
+
+	.down {
+		fill: none;
+		stroke: var(--on-red);
+		stroke-width: 2.7;
 	}
 
 	.gone {
@@ -346,6 +397,11 @@
 
 		.facts {
 			font-size: 19px;
+		}
+
+		.facts .join {
+			flex-basis: 100%;
+			margin: 8px 0 0;
 		}
 	}
 </style>
