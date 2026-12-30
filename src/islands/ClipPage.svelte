@@ -8,7 +8,6 @@
 		slug: string;
 		notes: Notes;
 		comments: Comment[];
-		owner: boolean;
 		logo: boolean;
 		removed: boolean;
 	}

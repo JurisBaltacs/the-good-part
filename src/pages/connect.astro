@@ -1,0 +1,118 @@
+---
+import { AuthorizationError, CimdFetchError } from '@cloudflare/workers-oauth-provider';
+import { env } from 'cloudflare:workers';
+import Heading from '#components/Heading.astro';
+import Layout from '#layouts/Layout.astro';
+import { connect, consentsAt } from '#lib/server/connector/oauth.ts';
+import { proofFrom } from '#lib/server/owner.ts';
+
+const consents = consentsAt(Astro.url);
+let wrong = '';
+
+async function decide() {
+	const form = await Astro.request.formData();
+	const handle = String(form.get('handle'));
+	if (form.get('decision') !== 'allow') {
+		const { redirectTo, headers } = await consents.denyConsent(Astro.request, handle);
+		headers.set('location', redirectTo);
+		return new Response(null, { status: 302, headers });
+	}
+	const proof = await proofFrom(String(form.get('password')));
+	if (proof) return connect(consents, Astro.request, handle, proof);
+	wrong = 'That’s not the password.';
+}
+
+async function ask() {
+	const request = await consents.parseAuthRequest(new Request(Astro.url));
+	const app = await consents.describeConsent(request);
+	const { handle, headers } = await consents.beginConsent(request);
+	for (const [name, value] of headers) Astro.response.headers.append(name, value);
+	return { app, handle };
+}
+
+let asked: Awaited<ReturnType<typeof ask>> | undefined;
+let problem = '';
+const { success } = await env.SIGN_IN_LIMIT.limit({ key: `${Astro.request.method} ${Astro.clientAddress}` });
+if (success) {
+	try {
+		const answer = Astro.request.method === 'POST' ? await decide() : undefined;
+		if (answer) return answer;
+		asked = await ask();
+	} catch (error) {
+		if (error instanceof AuthorizationError && error.redirectTo) return Astro.redirect(error.redirectTo);
+		if (!(error instanceof AuthorizationError || error instanceof CimdFetchError)) throw error;
+		problem = `${error instanceof AuthorizationError ? error.description : 'The app’s details couldn’t be checked'}. Go back to the app and connect again.`;
+		Astro.response.status = 400;
+	}
+} else {
+	problem = 'That was a lot of tries. Wait a minute, then go back to the app and connect again.';
+	Astro.response.status = 429;
+}
+const title = asked ? `Connect ${asked.app.clientName}` : 'Connect an app';
+---
+
+<Layout title={title} description="Connect an app." listed={false} editions={[]}>
+	<div class="sheet">
+		<Heading title={title} subtitle={asked ? 'It’s asking to manage the clips on this site' : 'This request didn’t work'} />
+		{problem && <p class="text">{problem}</p>}
+		{
+			asked && (
+				<form class="text" method="post">
+					<p>If you allow it, this app can prepare, publish and delete clips here, change their topics, and read and delete comments. It does that when you ask it to in the chat.</p>
+					<p>
+						{asked.app.clientDomain ? <>This app is published by <b>{asked.app.clientDomain}</b>.</> : 'This app chose its own name, so the name isn’t proof of who made it.'}{' '}
+						Access goes to <b>{asked.app.redirectHost}</b>.
+						{asked.app.redirectIsLoopback && ' That’s a program on your own computer. Only allow it if you’ve just started connecting it.'}
+					</p>
+					<input type="hidden" name="handle" value={asked.handle} />
+					<div class="password">
+						<label class="label" for="password">The site’s password</label>
+						<input class="field" id="password" name="password" type="password" autocomplete="current-password" aria-describedby="wrong" required />
+						<p id="wrong" role="alert">{wrong}</p>
+					</div>
+					<p class="row">
+						<button class="button filled" name="decision" value="allow">Allow</button>
+						<button class="button" name="decision" value="deny" formnovalidate>Don’t allow</button>
+					</p>
+				</form>
+			)
+		}
+	</div>
+</Layout>
+
+<style>
+	.sheet {
+		padding-top: 20px;
+	}
+
+	.text {
+		max-width: 620px;
+		min-height: 40vh;
+		margin-top: 36px;
+	}
+
+	.text > p + p {
+		margin-top: 16px;
+	}
+
+	b {
+		font-weight: 500;
+	}
+
+	.password {
+		max-width: 340px;
+		margin-top: 26px;
+	}
+
+	#wrong {
+		min-height: 1.5em;
+		margin-top: 8px;
+	}
+
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 14px;
+		margin-top: 8px;
+	}
+</style>

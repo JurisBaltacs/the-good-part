@@ -1,0 +1,36 @@
+---
+import PreviewPage from '#islands/PreviewPage.svelte';
+import Layout from '#layouts/Layout.astro';
+import { langOf } from '#i18n/editions.ts';
+import { t } from '#i18n/ui.ts';
+import { Library } from '#lib/library.svelte.ts';
+import { editionsIn, loadCatalogue } from '#lib/server/clips.ts';
+import { loadPreview } from '#lib/server/drafts.ts';
+
+const { edition } = Astro.locals;
+const lang = langOf(edition);
+const preview = await loadPreview(Astro.params.id ?? '', lang);
+const catalogue = await loadCatalogue(edition, preview?.clip);
+const clip = preview && new Library(catalogue).clip(preview.clip.slug);
+if (!clip) Astro.response.status = 404;
+---
+
+<Layout title={clip?.title ?? t('preview.over', lang)} description={t('preview.title', lang)} listed={false} editions={clip ? editionsIn(clip.episode.podcast.language) : []}>
+	{
+		preview && clip ? (
+			<PreviewPage catalogue={catalogue} slug={clip.slug} notes={preview.notes} translation={preview.translated ? Astro.url.pathname : undefined} client:load />
+		) : (
+			<div class="sheet over">
+				<h1 class="washed display">{t('preview.over', lang)}</h1>
+				<p class="sub">{t('preview.askAgain', lang)}</p>
+			</div>
+		)
+	}
+</Layout>
+
+<style>
+	.over {
+		min-height: 50vh;
+		padding-top: 24px;
+	}
+</style>

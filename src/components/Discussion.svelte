@@ -4,11 +4,10 @@
 	import { problemText } from '#i18n/ui.ts';
 	import { locales } from '#lib/format.ts';
 	import { useLibrary } from '#lib/library.svelte.ts';
-	import { redrawPagesAhead } from '#lib/pages.ts';
 	import type { Comment, Reaction } from '#lib/types.ts';
 	import CommentForm from './CommentForm.svelte';
 
-	let { clip, comments: loaded, owner }: { clip: string; comments: Comment[]; owner: boolean } = $props();
+	let { clip, comments: loaded }: { clip: string; comments: Comment[] } = $props();
 
 	const { t, lang } = useLibrary();
 	const labels: { key: Reaction; label: string }[] = [
@@ -40,18 +39,6 @@
 		toggle(comment, reaction);
 		problem = { comment: comment.id, message: problemText(error.code, lang) };
 	}
-
-	async function remove(comment: Comment) {
-		if (!confirm(t(comment.parent ? 'discussion.confirmReply' : 'discussion.confirmComment'))) return;
-		problem = undefined;
-		const { error } = await actions.deleteComment({ comment: comment.id });
-		if (error) {
-			problem = { comment: comment.id, message: problemText(error.code, lang) };
-			return;
-		}
-		comments = comments.filter(({ id, parent }) => id !== comment.id && parent !== comment.id);
-		redrawPagesAhead();
-	}
 </script>
 
 {#snippet entry(comment: Comment, thread: string)}
@@ -69,7 +56,6 @@
 				</button>
 			{/each}
 			<button class="reply" aria-expanded={replyingTo === comment.id} onclick={() => (replyingTo = replyingTo === comment.id ? undefined : comment.id)}>{t('discussion.reply')}</button>
-			{#if owner}<button onclick={() => remove(comment)}>{t('discussion.delete')}</button>{/if}
 		</div>
 		{#if problem?.comment === comment.id}<p class="by" role="alert">{problem.message}</p>{/if}
 		{#if replyingTo === comment.id}

@@ -35,6 +35,7 @@ export interface Clip {
 	still?: string;
 	removed: boolean;
 	comments: number;
+	draft?: boolean;
 }
 
 export interface Notes {
@@ -46,7 +47,7 @@ export type ClipText = Pick<Clip, 'title' | 'subtitle'> & Notes;
 
 export type EpisodeRecord = Omit<Episode, 'podcast'> & { podcast: string };
 export type ClipRecord = Omit<Clip, 'episode'> & { episode: string };
-export type Draft = Omit<ClipRecord, 'slug' | 'removed' | 'comments'> & Notes & { latvian?: ClipText };
+export type Draft = Omit<ClipRecord, 'slug' | 'still' | 'removed' | 'comments' | 'draft'> & Notes & { latvian?: ClipText };
 
 export interface Catalogue {
 	edition: Edition;

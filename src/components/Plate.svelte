@@ -1,6 +1,4 @@
 <script lang="ts">
-	import { actions } from 'astro:actions';
-	import { problemText } from '#i18n/ui.ts';
 	import { length, slugify } from '#lib/format.ts';
 	import { useLibrary } from '#lib/library.svelte.ts';
 	import { logoOf, pictureOf } from '#lib/stills.ts';
@@ -16,12 +14,11 @@
 		clip: Clip;
 		notes: Notes;
 		comments: Comment[];
-		owner: boolean;
 		logo: boolean;
 		removed: boolean;
 	}
 
-	let { clip, notes, comments, owner, logo, removed }: Props = $props();
+	let { clip, notes, comments, logo, removed }: Props = $props();
 	const library = useLibrary();
 	const { t, href, lang } = library;
 
@@ -45,15 +42,6 @@
 		}
 		return groups.slice(0, 2);
 	});
-
-	let problem = $state('');
-
-	async function discard() {
-		if (!confirm(t('clip.confirmDelete'))) return;
-		const { error } = await actions.deleteClip({ clip: clip.slug });
-		if (error) problem = problemText(error.code, lang);
-		else location.assign(href('/'));
-	}
 </script>
 
 {#snippet facts()}
@@ -104,7 +92,11 @@
 	</section>
 
 	<div class="below">
-		<Discussion clip={clip.slug} {comments} {owner} />
+		{#if clip.draft}
+			<p>{t('preview.discussion')}</p>
+		{:else}
+			<Discussion clip={clip.slug} {comments} />
+		{/if}
 		<div>
 			{#if others.length > 0 || related.length > 0}
 				<section class="more" aria-labelledby="more">
@@ -126,9 +118,6 @@
 						</ul>
 					{/each}
 				</section>
-			{/if}
-			{#if owner}
-				<p class="local"><button class="text-button" onclick={discard}>{t('clip.delete')}</button> <span role="alert">{problem}</span></p>
 			{/if}
 		</div>
 	</div>
@@ -310,22 +299,29 @@
 		color: var(--detail);
 	}
 
-	.local {
-		margin-top: 20px;
-	}
-
-	@media (max-width: 820px) {
+	@media (max-width: 980px) {
 		.plate {
-			grid-template-columns: 1fr;
+			grid-template-columns: min(100%, max(480px, (100svh - 40px) * 16 / 9));
 		}
 
 		aside {
-			margin: 36px 0 0;
-			padding: 26px 0 0;
+			margin: 28px 0 0;
+			padding: 12px 0 0;
 			border: solid var(--line);
 			border-width: 1px 0 0;
 		}
 
+		aside:not(:has(:global(a.back))),
+		aside :global(.ruler) {
+			display: none;
+		}
+
+		.summary {
+			margin-top: 12px;
+		}
+	}
+
+	@media (max-width: 820px) {
 		.below {
 			grid-template-columns: 1fr;
 			gap: 44px;

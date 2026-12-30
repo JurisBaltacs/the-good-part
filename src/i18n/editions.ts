@@ -22,7 +22,7 @@ export function splitEdition(pathname: string): { edition?: Edition; path: strin
 }
 
 export function needsEdition(path: string): boolean {
-	return /^\/((clips|topics|episodes|about)(\/.*)?)?$/.test(path);
+	return /^\/((clips|preview|topics|episodes|about)(\/.*)?)?$/.test(path);
 }
 
 export function closestPath(path: string, available: boolean): string {

@@ -8,7 +8,7 @@
 </script>
 
 <div class="timeline" data-timeline={episode.slug}>
-	{#if current}
+	{#if current && clips.some(({ draft }) => !draft)}
 		<a class="back" data-swap href={href(`/episodes/${episode.slug}`)}>
 			<svg viewBox="0 0 32 32" aria-hidden="true">
 				<circle class="disc" cx="16" cy="16" r="15" />

@@ -9,7 +9,7 @@ const rules = {
 	prerender: [
 		{ urls: menu, eagerness: 'immediate' },
 		{
-			where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/*\\?(.+)' } }, { not: { href_matches: '/new' } }] },
+			where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/*\\?(.+)' } }] },
 			eagerness: 'eager'
 		}
 	]
@@ -21,7 +21,7 @@ const rules = {
 	import { prefetch } from 'astro:prefetch';
 
 	const drawsAhead = HTMLScriptElement.supports?.('speculationrules');
-	const fetched = new Set([location.pathname, '/new']);
+	const fetched = new Set([location.pathname]);
 
 	function fetchAhead(link: Element | null) {
 		if (!(link instanceof HTMLAnchorElement) || link.origin !== location.origin) return;

@@ -2,7 +2,7 @@
 
 A personal podcast site. Each page holds one clip from one episode, with notes and a discussion.
 
-Built with Astro, TypeScript and Svelte. It runs on Cloudflare Workers, and a D1 database holds the podcasts, episodes, clips, comments and reactions.
+Built with Astro, TypeScript and Svelte. It runs on Cloudflare Workers, and a D1 database holds the podcasts, episodes, clips, drafts, comments and reactions.
 
 ## Run it
 
@@ -25,9 +25,27 @@ pnpm run deploy
 
 The middle step is only needed when there's a new file in `migrations/`. Sign in once with `pnpm exec cf auth login`.
 
-## The owner
+## Managing the site from an AI app
 
-`/new` asks for the owner's password. Signed in, you can publish clips, change topics, and delete clips and comments. The password is the Worker secret `OWNER_PASSWORD`. Changing it signs everyone out.
+There is no login and no admin page. The owner manages the site by chatting with an AI app that is connected to it.
+
+The site is a remote MCP server at `/mcp`. Claude, ChatGPT and other apps that support MCP with OAuth can connect to it, and nothing in the code is specific to one of them.
+
+1. Add `https://<site>/mcp` to the app as a custom connector.
+2. The app opens `/connect`. Enter the password and allow it. This happens once for each app.
+3. Give the app a link to an episode and say which clips you want. If it can't find a transcript with timestamps, it asks you to paste one.
+4. It saves each clip as a draft and returns a preview link. Anyone with the link can open the preview and choose the draft's topics there. A draft is deleted 24 hours after its last change.
+5. Ask for changes, or tell it to publish.
+
+The app can also discard drafts, change topics, delete clips, and read and delete comments. An episode stays hidden until it has a published clip, and can't be changed after that. An app that hasn't been allowed gets a 401.
+
+The password is the Worker secret `OWNER_PASSWORD`. Changing it cuts off every connected app.
+
+- `src/lib/server/connector/tools.ts`: the tools and the instructions apps get
+- `src/lib/server/connector/oauth.ts`: sign-in for apps, stored in the KV namespace `OAUTH_KV`
+- `src/worker.ts`: sends connector requests there and everything else to Astro
+
+To try it locally, use `http://localhost`, because OAuth needs HTTPS on any other address.
 
 ## Visitors
 
@@ -41,11 +59,11 @@ The selector in the menu picks an edition, and the address says which one is ope
 - `/eng/...`: English text, English clips
 - `/all/...`: English text, all clips
 
-An address without a prefix redirects to `/all`, so older links keep working. `/new` has no prefix.
+An address without a prefix redirects to `/all`, so older links keep working.
 
 `src/middleware.ts` takes the prefix off and sets `Astro.locals.edition`. A clip, episode or topic that an edition doesn't have returns 404 there. The selector then links to the closest list instead.
 
-Every fixed text is in `src/i18n/ui.ts`, in both languages. Clips and episodes carry their Latvian text in a `latvian` column, and `latvian_topics` holds the Latvian topic names. `/new` asks for these when you publish a clip in Latvian. `/new` itself is always in English.
+Every fixed text is in `src/i18n/ui.ts`, in both languages. Clips and episodes carry their Latvian text in a `latvian` column, and `latvian_topics` holds the Latvian topic names. The connected app writes both.
 
 The extended font file is declared again in `src/styles/app.css`. Without that, browsers build ā, ē and ī from the basic file and put the macron in the wrong place.
 
@@ -59,9 +77,9 @@ After changing something a visitor can see, call `forgetCachedPages()` on the se
 
 - `cloudflare.config.ts`: the Worker, its database and its limits
 - `migrations/`: the database tables and the first nine clips
-- `src/actions/`: everything a visitor or the owner can change
+- `src/actions/`: everything a visitor can change
 - `src/i18n/`: the editions, their addresses and every fixed text
-- `src/lib/server/`: database queries, cookies and the owner's sign-in
+- `src/lib/server/`: database queries, cookies and the connector for AI apps
 - `src/pages/`: one Astro file per address
 - `src/layouts/Layout.astro`: the frame, header, footer and share tags of every page
 - `src/islands/`: Svelte components that run in the browser, because they react to the reader

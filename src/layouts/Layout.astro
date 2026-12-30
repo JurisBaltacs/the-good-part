@@ -8,7 +8,6 @@ import regular from '@fontsource/eb-garamond/files/eb-garamond-latin-400-normal.
 import medium from '@fontsource/eb-garamond/files/eb-garamond-latin-500-normal.woff2?url';
 import ClipTransition from '#components/ClipTransition.astro';
 import InstantPages from '#components/InstantPages.astro';
-import Footer from '#components/Footer.astro';
 import Header from '#components/Header.astro';
 import { closestPath, editionPath, editions as everyEdition, langOf, type Edition } from '#i18n/editions.ts';
 import { t } from '#i18n/ui.ts';
@@ -86,7 +85,6 @@ const paths = Object.fromEntries(everyEdition.map((other) => [other, editionPath
 			<a class="skip" href="#main">{t('site.skip', lang)}</a>
 			<Header {paths} />
 			<main id="main"><slot /></main>
-			<Footer />
 			<div id="end"></div>
 		</div>
 		<InstantPages />
@@ -114,6 +112,7 @@ const paths = Object.fromEntries(everyEdition.map((other) => [other, editionPath
 	main {
 		flex: 1;
 		position: relative;
+		padding-bottom: 144px;
 	}
 
 	.skip {

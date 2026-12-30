@@ -27,7 +27,6 @@ if (!clip || !notes) return Astro.rewrite('/404');
 		slug={slug}
 		notes={notes}
 		comments={comments}
-		owner={Astro.locals.owner}
 		logo={searchParams.has('logo')}
 		removed={searchParams.has('removed')}
 		client:load

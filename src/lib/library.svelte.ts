@@ -2,7 +2,7 @@ import { createContext } from 'svelte';
 import { editionPath, langOf, type Edition, type Lang } from '#i18n/editions.ts';
 import { count, t, type UiKey } from '#i18n/ui.ts';
 import { slugify } from './format.ts';
-import type { Catalogue, Clip, ClipRecord, Episode, Podcast } from './types.ts';
+import type { Catalogue, Clip, Episode, Podcast } from './types.ts';
 
 export interface Topic {
 	name: string;
@@ -16,7 +16,7 @@ export class Library {
 	readonly latvianTopics: Record<string, string>;
 	readonly podcasts: Podcast[];
 	readonly episodes: Episode[];
-	#records: ClipRecord[] = $state.raw([]);
+	readonly clips: Clip[];
 
 	constructor({ edition, podcasts, episodes, clips, latvianTopics }: Catalogue) {
 		this.edition = edition;
@@ -24,10 +24,8 @@ export class Library {
 		this.latvianTopics = latvianTopics;
 		this.podcasts = podcasts;
 		this.episodes = episodes.map((episode) => ({ ...episode, podcast: podcasts.find(({ slug }) => slug === episode.podcast)! }));
-		this.#records = clips;
+		this.clips = clips.map((clip) => ({ ...clip, episode: this.episode(clip.episode)! }));
 	}
-
-	clips: Clip[] = $derived(this.#records.map((clip) => ({ ...clip, episode: this.episode(clip.episode)! })));
 
 	topics: Topic[] = $derived.by(() => {
 		const found = new Map<string, Topic>();
@@ -66,9 +64,6 @@ export class Library {
 		return this.clips.filter((clip) => clip.episode.slug === episode).sort((a, b) => a.start - b.start);
 	}
 
-	setTopics(slug: string, topics: string[]) {
-		this.#records = this.#records.map((clip) => (clip.slug === slug ? { ...clip, topics } : clip));
-	}
 }
 
 const [useLibrary, provideLibrary] = createContext<Library>();

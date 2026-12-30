@@ -59,6 +59,14 @@ export async function react(comment: string, kind: Reaction, on: boolean, visito
 	await change.bind(comment, kind, visitor).run();
 }
 
-export async function deleteComment(id: string): Promise<void> {
-	await env.DB.prepare('DELETE FROM comments WHERE id = ?').bind(id).run();
+export async function deleteComment(id: string): Promise<boolean> {
+	const { meta } = await env.DB.prepare('DELETE FROM comments WHERE id = ?').bind(id).run();
+	return meta.changes > 0;
+}
+
+export async function latestComments(): Promise<(Omit<CommentRow, 'parent'> & { clip: string; answers: string | null })[]> {
+	const { results } = await env.DB.prepare('SELECT id, clip, parent AS answers, name, text, created_at AS createdAt FROM comments ORDER BY created_at DESC LIMIT 50').all<
+		Omit<CommentRow, 'parent'> & { clip: string; answers: string | null }
+	>();
+	return results;
 }

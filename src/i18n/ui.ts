@@ -13,7 +13,6 @@ const ui = {
 	'nav.toDark': { en: 'Switch to dark', lv: 'Pārslēgt uz tumšo' },
 	'nav.toLight': { en: 'Switch to light', lv: 'Pārslēgt uz gaišo' },
 	'site.microphone': { en: 'Drawing of a vintage studio microphone', lv: 'Senlaicīga studijas mikrofona zīmējums' },
-	'nav.newClip': { en: 'New clip', lv: 'Jauns klips' },
 
 	'home.description': {
 		en: 'Short clips from podcasts, each with its own page and its own conversation.',
@@ -62,12 +61,17 @@ const ui = {
 	'clip.more': { en: 'More clips', lv: 'Citi klipi' },
 	'clip.sameEpisode': { en: 'From the same episode', lv: 'No tās pašas epizodes' },
 	'clip.moreOn': { en: 'More on', lv: 'Vēl par tēmu:' },
-	'clip.delete': { en: 'Delete this clip', lv: 'Dzēst šo klipu' },
-	'clip.confirmDelete': {
-		en: 'Delete this clip and its whole discussion? This can’t be undone.',
-		lv: 'Dzēst šo klipu un visu tā diskusiju? To nevar atsaukt.'
-	},
 	'clip.still': { en: 'Still from {source}', lv: 'Kadrs no {source}' },
+
+	'preview.title': { en: 'Preview', lv: 'Priekšskatījums' },
+	'preview.about': {
+		en: 'Not published yet. The clip runs from {from} to {to}. It’s deleted 24 hours after its last change.',
+		lv: 'Vēl nav publicēts. Klips ir no {from} līdz {to}. To izdzēsīs 24 stundas pēc pēdējām izmaiņām.'
+	},
+	'preview.otherLanguage': { en: 'See it in Latvian', lv: 'Skatīt angliski' },
+	'preview.discussion': { en: 'Comments open here once the clip is published.', lv: 'Komentāri šeit būs pieejami, kad klips būs publicēts.' },
+	'preview.over': { en: 'This preview is over', lv: 'Šis priekšskatījums ir beidzies' },
+	'preview.askAgain': { en: 'The clip was published or discarded, or its 24 hours ran out. If you still want it, ask for it again in the chat.', lv: 'Klips ir publicēts vai izmests, vai arī pagājušas 24 stundas. Ja to vēl vajag, palūdz sarunā vēlreiz.' },
 
 	'player.label': { en: 'Video player: {title}', lv: 'Video atskaņotājs: {title}' },
 	'player.play': { en: 'Play the clip', lv: 'Atskaņot klipu' },
@@ -90,9 +94,6 @@ const ui = {
 	'discussion.disagree': { en: 'Disagree', lv: 'Nepiekrītu' },
 	'discussion.new': { en: 'New to me', lv: 'Nezināju' },
 	'discussion.reply': { en: 'Reply', lv: 'Atbildēt' },
-	'discussion.delete': { en: 'Delete', lv: 'Dzēst' },
-	'discussion.confirmReply': { en: 'Delete this reply?', lv: 'Dzēst šo atbildi?' },
-	'discussion.confirmComment': { en: 'Delete this comment and its replies?', lv: 'Dzēst šo komentāru un tā atbildes?' },
 	'comment.yourReply': { en: 'Your reply', lv: 'Tava atbilde' },
 	'comment.yourThoughts': { en: 'Add your thoughts', lv: 'Pievieno savas domas' },
 	'comment.name': { en: 'Name, if you want one', lv: 'Vārds, ja vēlies' },
@@ -106,7 +107,7 @@ const ui = {
 		lv: 'Pārāk daudz darbību vienlaikus. Pagaidi minūti un mēģini vēlreiz.'
 	},
 	'problem.NOT_FOUND': { en: 'What you’re answering has been deleted.', lv: 'Tas, uz ko tu atbildi, ir izdzēsts.' },
-	'problem.UNAUTHORIZED': { en: 'Sign in again first.', lv: 'Vispirms pieraksties vēlreiz.' },
+	'problem.GONE': { en: 'This draft is gone. It was published, discarded or deleted after 24 hours.', lv: 'Šī melnraksta vairs nav. Tas ir publicēts, izmests vai izdzēsts pēc 24 stundām.' },
 	'problem.other': { en: 'The site could not be reached.', lv: 'Neizdevās sazināties ar lapu.' },
 
 	'notFound.title': { en: 'Not here', lv: 'Šeit nav' },

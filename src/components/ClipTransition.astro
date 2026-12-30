@@ -45,15 +45,20 @@
 			}
 		}
 
-		function shownTimeline() {
+		function timelineHere() {
 			const timeline = document.querySelector('[data-timeline]');
+			return timeline?.querySelector('.ruler').getClientRects().length ? timeline : undefined;
+		}
+
+		function shownTimeline() {
+			const timeline = timelineHere();
 			if (!timeline) return;
 			const moments = getComputedStyle(timeline.querySelector('.moments')).opacity;
 			return { episode: timeline.dataset.timeline, html: timeline.outerHTML, moments };
 		}
 
 		function fadeTimeline(old) {
-			const timeline = document.querySelector('[data-timeline]');
+			const timeline = timelineHere();
 			if (!old || timeline?.dataset.timeline !== old.episode) return;
 			const { left, top, width } = timeline.getBoundingClientRect();
 			const cover = document.createElement('div');
