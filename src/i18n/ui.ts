@@ -14,6 +14,13 @@ const ui = {
 	'nav.toLight': { en: 'Switch to light', lv: 'Pārslēgt uz gaišo' },
 	'site.microphone': { en: 'Drawing of a vintage studio microphone', lv: 'Senlaicīga studijas mikrofona zīmējums' },
 
+	'search.label': { en: 'Search clips', lv: 'Meklēt klipus' },
+	'search.clear': { en: 'Clear the search', lv: 'Notīrīt meklēšanu' },
+	'search.results': { en: 'Clips found', lv: 'Atrastie klipi' },
+	'search.none': { en: 'No clips found for “{query}”.', lv: 'Nav atrasts neviens klips: „{query}”.' },
+	'search.first': { en: '{total}, the first {n} shown', lv: '{total}, redzami pirmie {n}' },
+	'search.keys': { en: '↑ ↓ to move, Enter to open', lv: '↑ ↓ izvēlēties, Enter atvērt' },
+
 	'home.description': {
 		en: 'Short clips from podcasts, each with its own page and its own conversation.',
 		lv: 'Īsi podkāstu klipi, katram sava lapa un sava saruna.'

@@ -93,7 +93,7 @@ const text = {
 				</div>
 			</div>
 			<aside>
-				<p class="fig">{text.listensTo}</p>
+				<h2>{text.listensTo}</h2>
 				<ul>
 					{listensTo.map(({ name, spotify }) => (
 						<li>{spotify ? <a href={`https://open.spotify.com/show/${spotify}`} target="_blank" rel="noopener">{name}</a> : here.has(name) ? <a href={episodes}>{name}</a> : name}</li>
@@ -180,14 +180,24 @@ const text = {
 		border-left: 1px solid var(--line);
 	}
 
-	aside .fig {
-		margin: 10px 0 8px;
+	aside h2 {
+		margin: 4px 0 8px;
 	}
 
 	li {
 		padding: 9px 0;
 		font-size: 20px;
 		line-height: 1.3;
+	}
+
+	li a {
+		text-decoration: none;
+	}
+
+	li a:hover,
+	li a:focus-visible {
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
 	}
 
 	li + li {

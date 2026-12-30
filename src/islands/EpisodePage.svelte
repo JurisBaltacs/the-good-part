@@ -58,10 +58,6 @@
 		border-bottom: 1px solid var(--line);
 	}
 
-	h1 {
-		font-size: clamp(38px, 4.2vw, 54px);
-	}
-
 	.sub {
 		margin-top: 6px;
 		font-size: 22px;
@@ -129,7 +125,6 @@
 
 		h1 {
 			align-self: center;
-			font-size: clamp(26px, 9.4vw, 46px);
 		}
 
 		.logo {

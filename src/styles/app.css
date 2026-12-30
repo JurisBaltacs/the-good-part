@@ -159,7 +159,7 @@ button {
 }
 
 .display {
-	font-size: clamp(44px, 5.6vw, 76px);
+	font-size: max(min(9.8vw, 38px), min(5.6vw, 76px));
 	line-height: 0.87;
 	margin-left: -0.18em;
 }

@@ -1,6 +1,9 @@
 import { env } from 'cloudflare:workers';
 import { langOf, type Edition, type Lang } from '#i18n/editions.ts';
 import { slugify } from '#lib/format.ts';
+import { Library } from '#lib/library.svelte.ts';
+import type { SearchableClip } from '#lib/search.ts';
+import { pictureOf } from '#lib/stills.ts';
 import type { Catalogue, Clip, ClipRecord, ClipText, Draft, EpisodeRecord, Notes, Podcast } from '#lib/types.ts';
 
 type Localized<T> = T & { latvian: string | null };
@@ -76,7 +79,10 @@ export function editionsIn(language: Podcast['language']): Edition[] {
 
 export async function loadNotes(slug: string, lang: Lang): Promise<Notes | undefined> {
 	const row = await env.DB.prepare('SELECT description, points, latvian FROM clips WHERE slug = ?').bind(slug).first<NotesRow>();
-	if (!row) return undefined;
+	return row ? notesIn(lang, row) : undefined;
+}
+
+function notesIn(lang: Lang, row: NotesRow): Notes {
 	if (lang === 'en' || !row.latvian) return { description: row.description, points: JSON.parse(row.points) };
 	const { description, points }: ClipText = JSON.parse(row.latvian);
 	return { description, points };
@@ -85,6 +91,20 @@ export async function loadNotes(slug: string, lang: Lang): Promise<Notes | undef
 export async function loadDescriptions(clips: Clip[], lang: Lang): Promise<Record<string, string>> {
 	const notes = await Promise.all(clips.map(async ({ slug }) => [slug, (await loadNotes(slug, lang))?.description ?? '']));
 	return Object.fromEntries(notes);
+}
+
+export async function loadSearchableClips(edition: Edition): Promise<SearchableClip[]> {
+	const lang = langOf(edition);
+	const [catalogue, { results }] = await Promise.all([loadCatalogue(edition), env.DB.prepare('SELECT slug, description, points, latvian FROM clips').all<NotesRow & { slug: string }>()]);
+	const notes = new Map(results.map((row) => [row.slug, notesIn(lang, row)]));
+	const library = new Library(catalogue);
+	return library.clips.flatMap((clip) => {
+		const written = notes.get(clip.slug);
+		if (!written) return [];
+		const { slug, title, subtitle, topics, episode } = clip;
+		const source = [...new Set([episode.podcast.title, episode.speaker, episode.short])].join(', ');
+		return { slug, title, subtitle, topics: topics.map(library.topicName), source, picture: pictureOf(clip, lang), ...written };
+	});
 }
 
 export async function isLatvian(episode: string): Promise<boolean> {

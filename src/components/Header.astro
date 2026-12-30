@@ -2,6 +2,7 @@
 import { editionPath, langOf, type Edition } from '#i18n/editions.ts';
 import { t } from '#i18n/ui.ts';
 import { pageLinks } from '#lib/links.ts';
+import Search from '#islands/Search.svelte';
 import EditionSwitch from './EditionSwitch.astro';
 
 interface Props {
@@ -21,6 +22,7 @@ function current(path: string) {
 <header class="sheet">
 	<nav aria-label={t('nav.main', lang)}>
 		<a class="home" href={editionPath(edition, home.path)} aria-current={current(home.path)}><span class="microphone"></span><span class="name">{t(home.label, lang)}</span></a>
+		<Search edition={edition} client:load />
 		<div class="links">
 			{others.map(({ path, label }) => <a href={editionPath(edition, path)} aria-current={current(path)}><span class="name">{t(label, lang)}</span></a>)}
 		</div>
@@ -137,7 +139,6 @@ function current(path: string) {
 		display: flex;
 		align-items: center;
 		align-self: stretch;
-		margin-right: auto;
 		padding-left: 64px;
 		font-size: 26px;
 	}
@@ -256,7 +257,7 @@ function current(path: string) {
 		}
 	}
 
-	@media (max-width: 640px) {
+	@media (max-width: 860px) {
 		nav {
 			display: grid;
 			grid-template-columns: 1fr auto auto;

@@ -73,6 +73,10 @@ The extended font file is declared again in `src/styles/app.css`. Without that, 
 
 After changing something a visitor can see, call `forgetCachedPages()` on the server and `redrawPagesAhead()` in the browser.
 
+## Search
+
+The search bar in the menu loads `/<edition>/search.json`, a list of every clip in that edition with its text, and searches it in the browser. It looks at titles, topics, subtitles, podcasts, guests, descriptions and points, in that order. The start of a word is enough, and accents are optional. Whole words come before unfinished ones.
+
 ## Where things are
 
 - `cloudflare.config.ts`: the Worker, its database and its limits
@@ -81,10 +85,10 @@ After changing something a visitor can see, call `forgetCachedPages()` on the se
 - `src/i18n/`: the editions, their addresses and every fixed text
 - `src/lib/server/`: database queries, cookies and the connector for AI apps
 - `src/pages/`: one Astro file per address
-- `src/layouts/Layout.astro`: the frame, header, footer and share tags of every page
+- `src/layouts/Layout.astro`: the frame, header and share tags of every page
 - `src/islands/`: Svelte components that run in the browser, because they react to the reader
 - `src/components/`: the pieces that pages and islands are made of
-- `src/lib/example.ts`: the draft shown until an agent is connected
+- `src/lib/search.ts`: finds clips and the reason each one matched
 - `src/lib/library.svelte.ts`: links clips, episodes and topics for the islands
 - `src/lib/ruler.ts`: places the labels on the episode timeline
 - `src/lib/stills.ts`: picks the picture for a clip
