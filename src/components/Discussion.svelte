@@ -83,6 +83,10 @@
 </section>
 
 <style>
+	h2 {
+		scroll-margin-top: 24px;
+	}
+
 	.empty {
 		margin-top: 12px;
 		font-size: 21px;

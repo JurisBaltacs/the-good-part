@@ -159,13 +159,13 @@ button {
 }
 
 .display {
-	font-size: clamp(50px, 9.4vw, 118px);
+	font-size: clamp(44px, 5.6vw, 76px);
 	line-height: 0.87;
 	margin-left: -0.18em;
 }
 
 .sub {
-	font-size: clamp(22px, 2.5vw, 30px);
+	font-size: clamp(20px, 1.9vw, 25px);
 	line-height: 1.2;
 	margin-top: 12px;
 	text-wrap: balance;

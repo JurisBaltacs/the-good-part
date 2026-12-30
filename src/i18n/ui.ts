@@ -52,6 +52,7 @@ const ui = {
 	'ruler.end': { en: 'End', lv: 'Beigas' },
 
 	'clip.topics': { en: 'Filed under', lv: 'Tēmas:' },
+	'clip.join': { en: 'Join the discussion', lv: 'Pievienoties diskusijai' },
 	'clip.gone': { en: 'This clip is no longer available', lv: 'Šis klips vairs nav pieejams' },
 	'clip.goneWhy': {
 		en: 'The episode was taken down or its owner asked for the clip to be removed. The notes and the discussion are still open.',

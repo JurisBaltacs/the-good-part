@@ -4,16 +4,14 @@ import Layout from '#layouts/Layout.astro';
 import { langOf } from '#i18n/editions.ts';
 import { t } from '#i18n/ui.ts';
 import { Library } from '#lib/library.svelte.ts';
-import { editionsIn, loadCatalogue, loadNotes } from '#lib/server/clips.ts';
+import { editionsIn, loadCatalogue, loadDescriptions } from '#lib/server/clips.ts';
 
 const { edition } = Astro.locals;
 const catalogue = await loadCatalogue(edition);
 const library = new Library(catalogue);
 const episode = library.episode(Astro.params.slug ?? '');
 if (!episode) return Astro.rewrite('/404');
-const descriptions = Object.fromEntries(
-	await Promise.all(library.clipsFrom(episode.slug).map(async ({ slug }) => [slug, (await loadNotes(slug, langOf(edition)))?.description]))
-);
+const descriptions = await loadDescriptions(library.clipsFrom(episode.slug), langOf(edition));
 ---
 
 <Layout title={episode.short} description={t('episode.description', langOf(edition), { title: episode.title })} editions={editionsIn(episode.podcast.language)}>

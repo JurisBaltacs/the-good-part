@@ -4,15 +4,16 @@ import Layout from '#layouts/Layout.astro';
 import { Library } from '#lib/library.svelte.ts';
 import { langOf } from '#i18n/editions.ts';
 import { t } from '#i18n/ui.ts';
-import { editionsWithTopic, loadCatalogue } from '#lib/server/clips.ts';
+import { editionsWithTopic, loadCatalogue, loadDescriptions } from '#lib/server/clips.ts';
 
 const { edition } = Astro.locals;
 const catalogue = await loadCatalogue(edition);
 const topic = new Library(catalogue).topic(Astro.params.topic ?? '');
 if (!topic) return Astro.rewrite('/404');
 const description = t('topic.description', langOf(edition), { topic: topic.name.toLowerCase() });
+const descriptions = await loadDescriptions(topic.clips, langOf(edition));
 ---
 
 <Layout title={topic.name} description={description} editions={await editionsWithTopic(topic.slug)}>
-	<TopicPage catalogue={catalogue} slug={topic.slug} client:load />
+	<TopicPage catalogue={catalogue} slug={topic.slug} {descriptions} client:load />
 </Layout>

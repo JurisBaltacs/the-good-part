@@ -1,10 +1,12 @@
 <script lang="ts">
+	import ClipList from '#components/ClipList.svelte';
+	import ClipScale from '#components/ClipScale.svelte';
 	import EpisodeTimeline from '#components/EpisodeTimeline.svelte';
 	import Still from '#components/Still.svelte';
 	import TopicList from '#components/TopicList.svelte';
-	import { length, longDate } from '#lib/format.ts';
+	import { longDate } from '#lib/format.ts';
 	import { openLibrary } from '#lib/library.svelte.ts';
-	import { logoOf, pictureOf } from '#lib/stills.ts';
+	import { logoOf } from '#lib/stills.ts';
 	import type { Catalogue } from '#lib/types.ts';
 
 	let { catalogue, slug, descriptions }: { catalogue: Catalogue; slug: string; descriptions: Record<string, string> } = $props();
@@ -32,21 +34,8 @@
 					{#if topics.length > 0}<li>{t('episode.topics')} <TopicList {topics} /></li>{/if}
 				</ul>
 			</header>
-			<ul class="clips">
-				{#each clips as clip, i (clip.slug)}
-					<li data-clip={clip.slug}>
-						<div class="picture"><Still picture={pictureOf(clip, lang)} decorative part="picture" eager={i < 2} /></div>
-						<div class="name">
-							<h2 data-part="title"><a class="washed" href={href(`/clips/${clip.slug}`)}>{clip.title}</a></h2>
-							<p class="who" data-part="subtitle">{clip.subtitle}</p>
-						</div>
-						<div class="about">
-							<p>{descriptions[clip.slug]}</p>
-							<p class="meta">{length(clip.end - clip.start)}{#if clip.comments > 0}, {count(clip.comments, 'comment')}{/if}</p>
-						</div>
-					</li>
-				{/each}
-			</ul>
+			<div class="scale"><ClipScale {episode} {clips} labelled /></div>
+			<ClipList {clips} {descriptions} />
 		</div>
 		<aside>
 			<EpisodeTimeline {episode} {clips} />
@@ -102,69 +91,8 @@
 		border-left: 1px solid var(--line);
 	}
 
-	.clips li {
-		position: relative;
-		display: grid;
-		grid-template: auto 1fr / 250px minmax(0, 1fr);
-		column-gap: 24px;
-		padding: 18px 0;
-	}
-
-	.clips li + li {
-		border-top: 1px solid var(--line);
-	}
-
-	.clips li:hover h2 a {
-		text-decoration: underline;
-		text-decoration-color: var(--ink);
-		text-decoration-thickness: 1px;
-	}
-
-	.clips li:has(a:focus-visible) {
-		outline: 2px solid var(--ink);
-	}
-
-	.picture {
-		grid-row: span 2;
-	}
-
-	h2 {
-		font-size: 30px;
-		line-height: 0.95;
-	}
-
-	h2 a {
-		text-decoration: none;
-		background-size: 300px 130px;
-	}
-
-	h2 a::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-	}
-
-	h2 a:focus-visible {
-		outline: none;
-	}
-
-	.who {
-		margin-top: 4px;
-		font-size: 20px;
-		line-height: 1.25;
-	}
-
-	.about {
-		margin-top: 8px;
-		font-size: 18px;
-		line-height: 1.36;
-		text-wrap: pretty;
-	}
-
-	.meta {
-		margin-top: 6px;
-		font-size: 17px;
-		color: var(--soft);
+	.scale {
+		display: none;
 	}
 
 	aside {
@@ -179,10 +107,13 @@
 		}
 
 		aside {
-			margin: 12px 0 0;
-			padding: 26px 0 0;
-			border: solid var(--line);
-			border-width: 1px 0 0;
+			display: none;
+		}
+
+		.scale {
+			display: block;
+			padding: 20px 0 1px;
+			border-bottom: 1px solid var(--line);
 		}
 	}
 
@@ -212,29 +143,6 @@
 
 		.sub {
 			margin-top: 14px;
-		}
-
-		.clips li {
-			grid-template-columns: clamp(90px, 32vw, 200px) minmax(0, 1fr);
-			column-gap: 14px;
-		}
-
-		.picture {
-			grid-row: 1;
-			padding-top: 4px;
-		}
-
-		h2 {
-			font-size: clamp(18px, 6.2vw, 30px);
-		}
-
-		.who {
-			font-size: 19px;
-		}
-
-		.about {
-			grid-column: span 2;
-			margin-top: 12px;
 		}
 	}
 </style>

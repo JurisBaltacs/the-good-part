@@ -48,6 +48,7 @@
 	<ul class="facts">
 		<li>{length(clip.end - clip.start)}</li>
 		{#if clip.topics.length > 0}<li>{t('clip.topics')} <TopicList topics={clip.topics} /></li>{/if}
+		{#if !clip.draft}<li><a class="join" href="#discussion">{t('clip.join')}</a></li>{/if}
 	</ul>
 {/snippet}
 
@@ -170,6 +171,10 @@
 	.facts li {
 		padding-inline: 20px;
 		border-left: 1px solid var(--line);
+	}
+
+	.join {
+		padding-block: 8px;
 	}
 
 	.gone {

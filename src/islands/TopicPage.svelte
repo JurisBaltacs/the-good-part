@@ -1,19 +1,16 @@
 <script lang="ts">
-	import ClipGrid from '#components/ClipGrid.svelte';
+	import ClipList from '#components/ClipList.svelte';
 	import Rule from '#components/Rule.svelte';
 	import { openLibrary } from '#lib/library.svelte.ts';
 	import type { Catalogue } from '#lib/types.ts';
 
-	let { catalogue, slug }: { catalogue: Catalogue; slug: string } = $props();
+	let { catalogue, slug, descriptions }: { catalogue: Catalogue; slug: string; descriptions: Record<string, string> } = $props();
 	const library = openLibrary(() => catalogue);
 	const { t, count, href } = library;
 	const topic = $derived(library.topic(slug)!);
 
-	const byEpisode = $derived(
-		library.episodes
-			.map((episode) => ({ episode, clips: topic.clips.filter((clip) => clip.episode.slug === episode.slug) }))
-			.filter((group) => group.clips.length > 0)
-	);
+	const clips = $derived(library.episodes.flatMap((episode) => topic.clips.filter((clip) => clip.episode.slug === episode.slug)));
+	const episodeCount = $derived(new Set(clips.map((clip) => clip.episode.slug)).size);
 
 	const alongside = $derived(
 		library.topics
@@ -27,7 +24,7 @@
 
 <div class="sheet">
 	<h1 class="washed display">{topic.name}</h1>
-	<p class="sub">{count(topic.clips.length, 'clip')} {t('topic.from')} {count(byEpisode.length, 'fromEpisode')}</p>
+	<p class="sub">{count(clips.length, 'clip')} {t('topic.from')} {count(episodeCount, 'fromEpisode')}</p>
 	<Rule />
 	{#if alongside.length > 0}
 		<p class="alongside">
@@ -35,12 +32,7 @@
 			{#each alongside as other, i (other.slug)}{i === 0 ? '' : i === alongside.length - 1 ? ` ${t('list.and')} ` : ', '}<a href={href(`/topics/${other.slug}`)}>{other.name.toLowerCase()}</a>{/each}.
 		</p>
 	{/if}
-	{#each byEpisode as { episode, clips } (episode.slug)}
-		<section>
-			<h2><a href={href(`/episodes/${episode.slug}`)}>{episode.short}</a><span>{episode.podcast.title}</span></h2>
-			<ClipGrid {clips} />
-		</section>
-	{/each}
+	<div class="clips"><ClipList {clips} {descriptions} fromManyEpisodes /></div>
 </div>
 
 <style>
@@ -53,35 +45,9 @@
 		margin-top: 26px;
 	}
 
-	section {
-		margin-top: 48px;
-	}
-
-	h2 {
-		font-size: 30px;
-		margin-bottom: 14px;
-	}
-
-	h2 a {
-		text-decoration: none;
-	}
-
-	h2 a:hover {
-		text-decoration: underline;
-		text-decoration-thickness: 1px;
-	}
-
-	h2 span {
-		margin-left: 14px;
-		font-size: 20px;
-		font-weight: 400;
-		color: var(--soft);
-	}
-
-	@media (max-width: 620px) {
-		h2 span {
-			display: block;
-			margin: 2px 0 0;
-		}
+	.clips {
+		margin-top: 28px;
+		border: solid var(--line);
+		border-width: 1px 0;
 	}
 </style>

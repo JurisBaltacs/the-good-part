@@ -8,6 +8,7 @@
 
 	const ALPHABETS: Record<Lang, string[]> = { en: [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'], lv: [...'ABCČDEFGĢHIJKĶLĻMNŅOPRSŠTUVZŽ'] };
 	const LONG_VOWELS: Record<string, string> = { Ā: 'A', Ē: 'E', Ī: 'I', Ū: 'U' };
+	const TOPICS_FOR_LETTERS = 30;
 	const NUMBERS = '0–9';
 
 	const library = openLibrary(() => catalogue);
@@ -15,6 +16,7 @@
 	const alphabet = ALPHABETS[lang];
 	let wanted = $state('');
 
+	const byLetter = $derived(library.topics.length >= TOPICS_FOR_LETTERS);
 	const groups = $derived.by(() => {
 		const found = new Map<string, Topic[]>();
 		for (const topic of library.topics) {
@@ -40,29 +42,41 @@
 	}
 </script>
 
+{#snippet entry(topic: Topic)}
+	<li><a href={href(`/topics/${topic.slug}`)}>{topic.name}</a> <span class="count" aria-label={count(topic.clips.length, 'clip')}>{topic.clips.length}</span></li>
+{/snippet}
+
 <div class="index">
-	<nav aria-label={t('topics.byLetter')}>
-		<a class="all" href={href('/topics')} onclick={(event) => choose(event, '')} aria-current={chosen ? undefined : 'true'}>{t('topics.all')}</a>
-		{#each letters as letter (letter)}
-			{#if groups.has(letter)}
-				<a href="{href('/topics')}?letter={encodeURIComponent(letter)}" onclick={(event) => choose(event, letter)} aria-current={chosen === letter ? 'true' : undefined}>{letter}</a>
-			{:else}
-				<span aria-hidden="true">{letter}</span>
-			{/if}
-		{/each}
-	</nav>
-	<div class={['topics', { one: chosen }]}>
-		{#each shown as [letter, topics] (letter)}
-			<section aria-label={t('topics.under', { letter })}>
-				{#if !chosen}<h2>{letter}</h2>{/if}
-				<ul>
-					{#each topics as topic (topic.slug)}
-						<li><a href={href(`/topics/${topic.slug}`)}>{topic.name}</a> <span class="count" aria-label={count(topic.clips.length, 'clip')}>{topic.clips.length}</span></li>
-					{/each}
-				</ul>
-			</section>
-		{/each}
-	</div>
+	{#if byLetter}
+		<nav aria-label={t('topics.byLetter')}>
+			<a class="all" href={href('/topics')} onclick={(event) => choose(event, '')} aria-current={chosen ? undefined : 'true'}>{t('topics.all')}</a>
+			{#each letters as letter (letter)}
+				{#if groups.has(letter)}
+					<a href="{href('/topics')}?letter={encodeURIComponent(letter)}" onclick={(event) => choose(event, letter)} aria-current={chosen === letter ? 'true' : undefined}>{letter}</a>
+				{:else}
+					<span aria-hidden="true">{letter}</span>
+				{/if}
+			{/each}
+		</nav>
+		<div class={['topics', { one: chosen }]}>
+			{#each shown as [letter, topics] (letter)}
+				<section aria-label={t('topics.under', { letter })}>
+					{#if !chosen}<h2>{letter}</h2>{/if}
+					<ul>
+						{#each topics as topic (topic.slug)}
+							{@render entry(topic)}
+						{/each}
+					</ul>
+				</section>
+			{/each}
+		</div>
+	{:else}
+		<ul class="few">
+			{#each library.topics as topic (topic.slug)}
+				{@render entry(topic)}
+			{/each}
+		</ul>
+	{/if}
 </div>
 
 <style>
@@ -143,6 +157,38 @@
 		margin-left: 4px;
 		font-size: 17px;
 		color: var(--soft);
+	}
+
+	.few {
+		columns: 4 200px;
+		column-gap: 36px;
+		padding: 12px 0;
+	}
+
+	.few li {
+		position: relative;
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		padding: 7px 0;
+		font-size: 25px;
+	}
+
+	.few a::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+
+	@media (max-width: 620px) {
+		.few {
+			columns: 2;
+			column-gap: 28px;
+		}
+
+		.few li {
+			font-size: 22px;
+		}
 	}
 
 	@media (max-width: 860px) {

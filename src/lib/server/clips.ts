@@ -82,6 +82,11 @@ export async function loadNotes(slug: string, lang: Lang): Promise<Notes | undef
 	return { description, points };
 }
 
+export async function loadDescriptions(clips: Clip[], lang: Lang): Promise<Record<string, string>> {
+	const notes = await Promise.all(clips.map(async ({ slug }) => [slug, (await loadNotes(slug, lang))?.description ?? '']));
+	return Object.fromEntries(notes);
+}
+
 export async function isLatvian(episode: string): Promise<boolean> {
 	const row = await env.DB.prepare('SELECT language FROM podcasts JOIN episodes ON episodes.podcast = podcasts.slug WHERE episodes.slug = ?').bind(episode).first<Pick<Podcast, 'language'>>();
 	return row?.language === 'Latvian';

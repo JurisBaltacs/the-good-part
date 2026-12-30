@@ -21,7 +21,9 @@ function current(path: string) {
 <header class="sheet">
 	<nav aria-label={t('nav.main', lang)}>
 		<a class="home" href={editionPath(edition, home.path)} aria-current={current(home.path)}><span class="microphone"></span><span class="name">{t(home.label, lang)}</span></a>
-		{others.map(({ path, label }) => <a href={editionPath(edition, path)} aria-current={current(path)}><span class="name">{t(label, lang)}</span></a>)}
+		<div class="links">
+			{others.map(({ path, label }) => <a href={editionPath(edition, path)} aria-current={current(path)}><span class="name">{t(label, lang)}</span></a>)}
+		</div>
 		<EditionSwitch {...Astro.props} />
 		<button id="theme" type="button">
 			<span class="visually-hidden when-light">{t('nav.toDark', lang)}</span>
@@ -111,6 +113,10 @@ function current(path: string) {
 
 	a {
 		text-decoration: none;
+	}
+
+	.links {
+		display: contents;
 	}
 
 	.name {
@@ -252,82 +258,57 @@ function current(path: string) {
 
 	@media (max-width: 640px) {
 		nav {
-			gap: 11px;
-			height: 51px;
-			padding: 0 0 1px;
-			font-size: 17px;
+			display: grid;
+			grid-template-columns: 1fr auto auto;
+			gap: 0 18px;
+			height: auto;
+			padding: 0;
 		}
 
 		.home {
-			padding-left: 38px;
-			font-size: 20px;
+			position: relative;
+			height: 54px;
+			padding-left: 40px;
+			font-size: 22px;
+		}
+
+		.microphone {
+			width: 34px;
+			height: 57px;
 		}
 
 		button {
-			height: 24px;
-			margin-left: 0;
-			padding-left: 10px;
+			height: 28px;
+			margin: 0;
+			padding: 0;
+			border: 0;
 		}
 
 		.icon {
-			--to-line: 14px;
-			width: 24px;
-			height: 24px;
+			--to-line: 13px;
+			width: 28px;
+			height: 28px;
 		}
 
-		.microphone {
-			width: 32px;
-			height: 54px;
-		}
-	}
-
-	@media (max-width: 460px) {
-		nav {
-			gap: 7px;
-			font-size: 16px;
+		.links {
+			display: flex;
+			order: 1;
+			grid-column: 1 / -1;
+			border-top: 1px solid var(--line);
 		}
 
-		.home {
-			padding-left: 27px;
-			font-size: 18px;
+		.links a {
+			flex: 1;
+			padding: 8px 0;
+			text-align: center;
 		}
 
-		.microphone {
-			width: 24px;
+		.links a:first-child {
+			text-align: left;
 		}
 
-		button {
-			padding-left: 0;
-			border: 0;
-		}
-	}
-
-	@media (max-width: 400px) {
-		nav {
-			gap: 6px;
-			font-size: 15px;
-		}
-
-		.home {
-			font-size: 17px;
-		}
-	}
-
-	@media (max-width: 370px) {
-		nav {
-			gap: 9px;
-		}
-
-		.home .name {
-			position: absolute;
-			clip-path: inset(50%);
-		}
-	}
-
-	@media (max-width: 345px) {
-		nav {
-			gap: 5px;
-			font-size: 14px;
+		.links a:last-child {
+			text-align: right;
 		}
 	}
 </style>

@@ -9,7 +9,7 @@ const rules = {
 	prerender: [
 		{ urls: menu, eagerness: 'immediate' },
 		{
-			where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/*\\?(.+)' } }] },
+			where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/*\\?(.+)' } }, { not: { selector_matches: '[href^="#"]' } }] },
 			eagerness: 'eager'
 		}
 	]
@@ -46,7 +46,7 @@ const rules = {
 	}
 
 	if (!drawsAhead) {
-		for (const link of document.querySelectorAll('header nav > a')) fetchAhead(link);
+		for (const link of document.querySelectorAll('header :is(.home, .links a)')) fetchAhead(link);
 		for (const type of ['pointerover', 'touchstart', 'focusin']) addEventListener(type, fetchPointedAt, { passive: true });
 	}
 
