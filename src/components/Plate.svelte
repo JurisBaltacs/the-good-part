@@ -381,16 +381,6 @@
 	}
 
 	@media (max-width: 620px) {
-		.stage {
-			margin-top: 20px;
-		}
-
-		.stage > :global(.screen),
-		.gone {
-			--corner: 0;
-			margin-inline: calc(var(--gutter) * -1 + 1px);
-		}
-
 		.facts {
 			font-size: 19px;
 		}
