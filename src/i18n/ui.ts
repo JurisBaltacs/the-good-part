@@ -65,6 +65,7 @@ const ui = {
 		en: 'The episode was taken down or its owner asked for the clip to be removed. The notes and the discussion are still open.',
 		lv: 'Epizode ir noņemta vai tās īpašnieks lūdza klipu izņemt. Apraksts un diskusija joprojām ir pieejami.'
 	},
+	'clip.about': { en: 'About the episode', lv: 'Par epizodi' },
 	'clip.points': { en: 'Points from the episode', lv: 'Svarīgākais no epizodes' },
 	'clip.more': { en: 'More clips', lv: 'Citi klipi' },
 	'clip.sameEpisode': { en: 'From the same episode', lv: 'No tās pašas epizodes' },
