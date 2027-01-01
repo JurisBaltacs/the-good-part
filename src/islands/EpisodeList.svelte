@@ -1,18 +1,25 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import ClipScale from '#components/ClipScale.svelte';
 	import Still from '#components/Still.svelte';
 	import { longDate } from '#lib/format.ts';
 	import { openLibrary } from '#lib/library.svelte.ts';
+	import { glideOnArrival } from '#lib/scroll.ts';
 	import { pictureOf } from '#lib/stills.ts';
 	import type { Catalogue } from '#lib/types.ts';
 
 	let { catalogue }: { catalogue: Catalogue } = $props();
 	const library = openLibrary(() => catalogue);
 	const { t, href, lang } = library;
+
+	onMount(() => {
+		if (document.prerendering) document.addEventListener('prerenderingchange', glideOnArrival, { once: true });
+		else glideOnArrival();
+	});
 </script>
 
 {#each library.podcasts as podcast (podcast.slug)}
-	<section>
+	<section id={podcast.slug}>
 		<div class="show">
 			<h2>{podcast.title}</h2>
 			{#if library.edition === 'all'}<p class="language">{t('language.in', { language: t(`language.${podcast.language}`) })}</p>{/if}
@@ -50,6 +57,13 @@
 		margin-top: 44px;
 		padding-top: 34px;
 		border-top: 1px solid var(--line);
+	}
+
+	/* Leaves room below, so a podcast linked from the About page can scroll up to the top of the window. */
+	section:global([data-sought]):last-of-type,
+	section:global([data-sought]) ~ section:last-of-type {
+		align-content: start;
+		min-height: 100vh;
 	}
 
 	.show h2 {

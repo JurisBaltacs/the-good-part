@@ -40,3 +40,14 @@ export function followInPage(event: MouseEvent & { currentTarget: HTMLAnchorElem
 	target.focus({ preventScroll: true });
 	glideTo(target);
 }
+
+// A link to #to-name opens a page at its top and glides to the element with the id "name". Given a plain #name, the browser would jump there at once.
+export function glideOnArrival() {
+	const name = /^#to-(.+)/.exec(location.hash)?.[1];
+	const target = name && document.getElementById(name);
+	if (!target) return;
+	history.replaceState(history.state, '', location.pathname + location.search);
+	target.dataset.sought = '';
+	if (matchMedia('(prefers-reduced-motion: reduce)').matches) target.scrollIntoView();
+	else glideTo(target);
+}

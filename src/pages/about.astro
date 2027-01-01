@@ -1,36 +1,38 @@
 ---
 import Microphone from '#components/Microphone.astro';
 import { editionPath, langOf } from '#i18n/editions.ts';
+import { slugify } from '#lib/format.ts';
 import Layout from '#layouts/Layout.astro';
 import { loadCatalogue } from '#lib/server/clips.ts';
 
 const { edition } = Astro.locals;
 const lang = langOf(edition);
 const { podcasts } = await loadCatalogue(edition);
-const here = new Set(podcasts.map(({ title }) => title));
-const listensTo: { name: string; spotify?: string }[] = [
-	{ name: 'Sestdienas Rīta Kafija' },
-	{ name: 'The Tim Ferriss Show' },
-	{ name: 'How I Write' },
-	{ name: 'Prof G Markets', spotify: '7syF2ry9j6nqYc656WHBA7' },
-	{ name: 'All-In with Chamath, Jason, Sacks & Friedberg', spotify: '2IqXAVFR4e0Bmyjsdc8QzF' },
-	{ name: 'Making Sense with Sam Harris', spotify: '5rgumWEx4FsqIY8e1wJNAk' },
-	{ name: 'The Knowledge Project', spotify: '1VyK52NSZHaDKeMJzT4TSM' },
-	{ name: 'The Psychology of Money with Morgan Housel', spotify: '2l01lGyIh9xodneIV37dD3' },
-	{ name: 'Tetragrammaton with Rick Rubin', spotify: '6ZVBi4NU0OmUT8fPomahis' },
-	{ name: 'Conversations with Tyler', spotify: '0Z1234tGXD2hVhjFrrhJ7g' },
-	{ name: 'Office Hours with Arthur Brooks', spotify: '3fT0FLFsPgV2mbVjuOo3JV' },
-	{ name: 'The Cal Newport Show', spotify: '0e9lFr3AdJByoBpM6tAbxD' },
-	{ name: 'BlackBox Šovs', spotify: '6L0wTgoi6o7G6RjYIqWDRS' },
-	{ name: 'Šķiltava | Žurnāls Ir', spotify: '2XQHXvsJcrvtnrRL7AGrDb' },
-	{ name: 'Club Random with Bill Maher', spotify: '0Z3M1mtmdnvMgTbO27LHkB' },
-	{ name: 'Lex Fridman Podcast', spotify: '2MAi0BvDc6GTFvKFPXnkCL' },
-	{ name: 'Naval', spotify: '7qZAVw03FuurfYnWIWwkHY' },
-	{ name: 'Bize Vaļā', spotify: '1BWCQlAAB6hUr5MW3yLkYQ' },
-	{ name: 'Money For Couples with Ramit Sethi', spotify: '11ktWYpzznMCpvGtXsiYxE' },
-	{ name: 'Huberman Lab', spotify: '79CkJF3UJTHFV8Dse3Oy0P' },
-	{ name: 'Modern Wisdom', spotify: '0XrOqvxlqQI6bmdYHuIVnr' },
-	{ name: 'Virziens', spotify: '4hUBPUyZPD574YtKpJ8B9o' }
+// Titles are compared as slugs, so that capitals and accents don't matter.
+const shows = new Map(podcasts.map(({ title, slug }) => [slugify(title), slug]));
+const listensTo = [
+	'Sestdienas Rīta Kafija',
+	'The Tim Ferriss Show',
+	'How I Write',
+	'Prof G Markets',
+	'All-In with Chamath, Jason, Sacks & Friedberg',
+	'Making Sense with Sam Harris',
+	'The Knowledge Project',
+	'The Psychology of Money with Morgan Housel',
+	'Tetragrammaton with Rick Rubin',
+	'Conversations with Tyler',
+	'Office Hours with Arthur Brooks',
+	'The Cal Newport Show',
+	'BlackBox Šovs',
+	'Šķiltava | Žurnāls Ir',
+	'Club Random with Bill Maher',
+	'Lex Fridman Podcast',
+	'Naval',
+	'Bize Vaļā',
+	'Money For Couples with Ramit Sethi',
+	'Huberman Lab',
+	'Modern Wisdom',
+	'Virziens'
 ];
 const topics = editionPath(edition, '/topics');
 const episodes = editionPath(edition, '/episodes');
@@ -95,9 +97,10 @@ const text = {
 			<aside>
 				<h2>{text.listensTo}</h2>
 				<ul>
-					{listensTo.map(({ name, spotify }) => (
-						<li>{spotify ? <a href={`https://open.spotify.com/show/${spotify}`} target="_blank" rel="noopener">{name}</a> : here.has(name) ? <a href={episodes}>{name}</a> : name}</li>
-					))}
+					{listensTo.map((name) => {
+						const show = shows.get(slugify(name));
+						return <li>{show ? <a href={`${episodes}#to-${show}`}>{name}</a> : name}</li>;
+					})}
 				</ul>
 			</aside>
 		</div>
