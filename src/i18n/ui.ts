@@ -77,6 +77,10 @@ const ui = {
 		lv: 'Vēl nav publicēts. Klips ir no {from} līdz {to}. To izdzēsīs 24 stundas pēc pēdējām izmaiņām.'
 	},
 	'preview.otherLanguage': { en: 'See it in Latvian', lv: 'Skatīt angliski' },
+	'preview.description': { en: 'Clip description', lv: 'Klipa apraksts' },
+	'preview.publish': { en: 'Publish', lv: 'Publicēt' },
+	'preview.publishing': { en: 'Publishing…', lv: 'Publicē…' },
+	'preview.saved': { en: 'Saved.', lv: 'Saglabāts.' },
 	'preview.discussion': { en: 'Comments open here once the clip is published.', lv: 'Komentāri šeit būs pieejami, kad klips būs publicēts.' },
 	'preview.over': { en: 'This preview is over', lv: 'Šis priekšskatījums ir beidzies' },
 	'preview.askAgain': { en: 'The clip was published or discarded, or its 24 hours ran out. If you still want it, ask for it again in the chat.', lv: 'Klips ir publicēts vai izmests, vai arī pagājušas 24 stundas. Ja to vēl vajag, palūdz sarunā vēlreiz.' },

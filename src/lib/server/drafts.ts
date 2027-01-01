@@ -58,6 +58,13 @@ export async function setDraftTopics(id: string, topics: string[]): Promise<bool
 	return meta.changes > 0;
 }
 
+export async function setDraftDescription(id: string, lang: Lang, description: string): Promise<boolean> {
+	await deleteExpired();
+	const path = lang === 'lv' ? '$.latvian.description' : '$.description';
+	const { meta } = await env.DB.prepare('UPDATE drafts SET content = json_set(content, ?2, ?3), expires_at = ?4 WHERE id = ?1').bind(id, path, description, expiry()).run();
+	return meta.changes > 0;
+}
+
 export async function discardDraft(id: string): Promise<boolean> {
 	const { meta } = await env.DB.prepare('DELETE FROM drafts WHERE id = ?').bind(id).run();
 	return meta.changes > 0;

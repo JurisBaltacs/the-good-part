@@ -1,15 +1,13 @@
 ---
 import Microphone from '#components/Microphone.astro';
 import { editionPath, langOf } from '#i18n/editions.ts';
-import { slugify } from '#lib/format.ts';
+import { plainName } from '#lib/format.ts';
 import Layout from '#layouts/Layout.astro';
 import { loadCatalogue } from '#lib/server/clips.ts';
 
 const { edition } = Astro.locals;
 const lang = langOf(edition);
 const { podcasts } = await loadCatalogue(edition);
-// Titles are compared as slugs, so that capitals and accents don't matter.
-const shows = new Map(podcasts.map(({ title, slug }) => [slugify(title), slug]));
 const listensTo = [
 	'Sestdienas Rīta Kafija',
 	'The Tim Ferriss Show',
@@ -34,6 +32,11 @@ const listensTo = [
 	'Modern Wisdom',
 	'Virziens'
 ];
+// Titles are compared without capitals, accents or a leading "The".
+const shows = new Map(podcasts.map(({ title, slug }) => [plainName(title), slug]));
+// A podcast with published clips belongs on the list even if it isn't written above.
+const listed = new Set(listensTo.map(plainName));
+listensTo.push(...podcasts.map(({ title }) => title).filter((title) => !listed.has(plainName(title))));
 const topics = editionPath(edition, '/topics');
 const episodes = editionPath(edition, '/episodes');
 
@@ -98,7 +101,7 @@ const text = {
 				<h2>{text.listensTo}</h2>
 				<ul>
 					{listensTo.map((name) => {
-						const show = shows.get(slugify(name));
+						const show = shows.get(plainName(name));
 						return <li>{show ? <a href={`${episodes}#to-${show}`}>{name}</a> : name}</li>;
 					})}
 				</ul>

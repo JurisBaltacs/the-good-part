@@ -4,19 +4,25 @@
 	import { HEIGHT, TOP, height, marksOf, momentsWithoutClip } from '#lib/ruler.ts';
 	import type { Clip, Episode } from '#lib/types.ts';
 
-	let { episode, clips, current }: { episode: Episode; clips: Clip[]; current?: string } = $props();
+	// "room" is the height in pixels the ruler should fit. Without it, the ruler has its full length.
+	let { episode, clips, current, room }: { episode: Episode; clips: Clip[]; current?: string; room?: number } = $props();
 
 	const { t, href } = useLibrary();
 	const REACH = 26;
 
+	const SHORTEST = 220;
+	let width = $state(0);
+	// The length is in the drawing's own units, 250 across, so a shorter strip keeps the text at its usual size.
+	const length = $derived(room === undefined ? HEIGHT : Math.min(HEIGHT, Math.max(SHORTEST, room && width ? (room * 250) / width - 20 : HEIGHT * 0.65)));
+
 	const step = $derived(episode.duration > 5400 ? 300 : 60);
 	const ticks = $derived(Array.from({ length: Math.floor(episode.duration / step) + 1 }, (_, i) => i));
-	const marks = $derived(marksOf(episode, clips));
-	const moments = $derived(momentsWithoutClip(episode, marks, t('ruler.end')));
+	const marks = $derived(marksOf(episode, clips, length));
+	const moments = $derived(momentsWithoutClip(episode, marks, t('ruler.end'), length));
 </script>
 
-<div class="ruler">
-	<svg viewBox="0 0 250 {HEIGHT + 32}" role="group" aria-label={t('ruler.label', { time: clock(episode.duration) })}>
+<div class="ruler" bind:clientWidth={width}>
+	<svg viewBox="0 0 250 {length + 32}" role="group" aria-label={t('ruler.label', { time: clock(episode.duration) })}>
 		<defs>
 			<linearGradient id="strip-{episode.slug}">
 				<stop offset="0" stop-color="var(--strip-a)" />
@@ -24,9 +30,9 @@
 				<stop offset="1" stop-color="var(--strip-c)" />
 			</linearGradient>
 		</defs>
-		<rect class="strip" x="4" y={TOP} width="24" height={HEIGHT} rx="1.5" fill="url(#strip-{episode.slug})" />
+		<rect class="strip" x="4" y={TOP} width="24" height={length} rx="1.5" fill="url(#strip-{episode.slug})" />
 		{#each ticks as tick (tick)}
-			<path class="tick" d="M4 {height(episode, tick * step)}h{tick % 10 === 0 ? 10 : tick % 5 === 0 ? 7 : 4}" />
+			<path class="tick" d="M4 {height(episode, tick * step, length)}h{tick % 10 === 0 ? 10 : tick % 5 === 0 ? 7 : 4}" />
 		{/each}
 		<g class="moments">
 			{#each moments as moment (moment.at)}

@@ -34,7 +34,7 @@ The site is a remote MCP server at `/mcp`. Claude, ChatGPT and other apps that s
 1. Add `https://<site>/mcp` to the app as a custom connector.
 2. The app opens `/connect`. Enter the password and allow it. This happens once for each app.
 3. Give the app a link to an episode and say which clips you want. If it can't find a transcript with timestamps, it asks you to paste one.
-4. It saves each clip as a draft and returns a preview link. Anyone with the link can open the preview and choose the draft's topics there. A draft is deleted 24 hours after its last change.
+4. It saves each clip as a draft and returns a preview link. Anyone with the link can open the preview, edit the description, choose the topics and publish the clip. A draft is deleted 24 hours after its last change.
 5. Ask for changes, or tell it to publish.
 
 The app can also discard drafts, change topics, delete clips, and read and delete comments. An episode stays hidden until it has a published clip, and can't be changed after that. An app that hasn't been allowed gets a 401.

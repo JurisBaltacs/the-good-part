@@ -9,7 +9,8 @@
 	const saved = $derived(library.clip(slug)!);
 	let topics = $derived(saved.topics);
 	const clip = $derived({ ...saved, topics });
+	let description = $derived(notes.description);
 </script>
 
-<div class="sheet"><PreviewBar {clip} {translation} ontopics={(chosen) => (topics = chosen)} /></div>
-<Plate {clip} {notes} comments={[]} logo={false} removed={false} />
+<div class="sheet"><PreviewBar {clip} {translation} {description} ondescription={(written) => (description = written)} ontopics={(chosen) => (topics = chosen)} /></div>
+<Plate {clip} notes={{ ...notes, description }} comments={[]} logo={false} removed={false} />

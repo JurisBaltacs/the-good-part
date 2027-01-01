@@ -29,6 +29,10 @@
 	const others = $derived(siblings.filter((sibling) => sibling.slug !== clip.slug));
 	const picture = $derived(logo ? logoOf(episode.podcast) : pictureOf(clip, lang));
 
+	// Spotify's audio player is short, so the timeline beside it is cut to the height of the column it stands next to.
+	const audio = $derived(!episode.youtube && Boolean(episode.spotify) && !episode.spotifyVideo);
+	let mainHeight = $state(0);
+
 	let unavailable = $state(false);
 	const gone = $derived(unavailable || clip.removed || removed);
 
@@ -66,7 +70,7 @@
 
 <div class="sheet">
 	<div class="plate">
-		<div class="main">
+		<div class="main" bind:clientHeight={mainHeight}>
 			<h1 class="washed display" data-part="title">{clip.title}</h1>
 			<p class="sub" data-part="subtitle">{clip.subtitle}</p>
 			<Rule />
@@ -89,7 +93,7 @@
 			</div>
 		</div>
 		<aside>
-			<EpisodeTimeline {episode} clips={siblings} current={clip.slug} />
+			<EpisodeTimeline {episode} clips={siblings} current={clip.slug} room={audio ? mainHeight : undefined} />
 		</aside>
 	</div>
 
@@ -143,6 +147,10 @@
 		display: grid;
 		grid-template-columns: min(100% - 300px, max(480px, (100svh - 272px) * 16 / 9)) minmax(0, 1fr);
 		margin-top: 8px;
+	}
+
+	.main {
+		align-self: start;
 	}
 
 	.sub {

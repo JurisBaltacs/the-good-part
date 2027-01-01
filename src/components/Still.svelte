@@ -4,7 +4,7 @@
 	let { picture, decorative = false, eager = false, part }: { picture: Picture; decorative?: boolean; eager?: boolean; part?: 'picture' } = $props();
 </script>
 
-<span class={['still inked', { logo: picture.logo }]} data-part={part}>
+<span class={['still inked', { logo: picture.logo, square: picture.square }]} data-part={part}>
 	<img src={picture.src} alt={decorative ? '' : picture.alt} width="1280" height="720" loading={eager ? 'eager' : 'lazy'} decoding={eager ? 'sync' : 'async'} />
 </span>
 
@@ -46,5 +46,17 @@
 
 	.logo img {
 		object-fit: contain;
+	}
+
+	/* The space stays 16:9, so that text lines up with the other cards, but only the cover on its left is drawn. */
+	.square {
+		background: none;
+		box-shadow: none;
+	}
+
+	.square img {
+		width: auto;
+		aspect-ratio: 1;
+		border-radius: var(--corner, 4px);
 	}
 </style>

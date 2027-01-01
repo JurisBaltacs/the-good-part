@@ -3,7 +3,9 @@
 	import type { Clip, Episode } from '#lib/types.ts';
 	import EpisodeRuler from './EpisodeRuler.svelte';
 
-	let { episode, clips, current }: { episode: Episode; clips: Clip[]; current?: string } = $props();
+	// "room" is the height the whole timeline should fit, heading included.
+	let { episode, clips, current, room }: { episode: Episode; clips: Clip[]; current?: string; room?: number } = $props();
+	const HEADING = 60;
 	const { t, href } = useLibrary();
 </script>
 
@@ -20,7 +22,7 @@
 	{:else}
 		<p class="fig" data-swap>{t('episode.clips')}<span>{t('episode.marked')}</span></p>
 	{/if}
-	<EpisodeRuler {episode} {clips} {current} />
+	<EpisodeRuler {episode} {clips} {current} room={room === undefined ? undefined : Math.max(0, room - HEADING)} />
 </div>
 
 <style>

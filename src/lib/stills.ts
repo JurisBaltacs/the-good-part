@@ -21,6 +21,8 @@ export interface Picture {
 	src: string;
 	alt: string;
 	logo: boolean;
+	// An audio episode has only its podcast's square cover, shown as it is rather than in a picture frame.
+	square?: boolean;
 }
 
 export function logoOf(podcast: Podcast): Picture {
@@ -31,6 +33,8 @@ export function pictureOf(clip: Clip, lang: Lang = 'en'): Picture {
 	const name = clip.still ?? clip.slug;
 	const frame = captured[`./frames/${name}.jpg`];
 	const src = frame ?? (standIns[name] && `https://i.ytimg.com/vi/${standIns[name]}.jpg`);
-	if (!src) return logoOf(clip.episode.podcast);
+	const { youtube, spotify, spotifyVideo, podcast } = clip.episode;
+	if (!src && !youtube && spotify && !spotifyVideo) return { ...logoOf(podcast), square: true };
+	if (!src) return logoOf(podcast);
 	return { src, alt: t('clip.still', lang, { source: `${clip.episode.podcast.title}, ${clip.episode.short}` }), logo: false };
 }

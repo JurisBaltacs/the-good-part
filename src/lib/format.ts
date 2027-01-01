@@ -28,3 +28,6 @@ export function slugify(text: string): string {
 		.replace(/[^a-z0-9]+/g, '-')
 		.replace(/^-|-$/g, '');
 }
+
+// "The Tim Ferriss Show" and "Tim Ferriss Show" are one podcast.
+export const plainName = (title: string) => slugify(title).replace(/^the-/, '');

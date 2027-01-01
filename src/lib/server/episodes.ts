@@ -1,5 +1,5 @@
 import { env } from 'cloudflare:workers';
-import { slugify } from '#lib/format.ts';
+import { plainName, slugify } from '#lib/format.ts';
 import { freeSlug } from '#lib/server/clips.ts';
 import type { EpisodeRecord, Podcast } from '#lib/types.ts';
 
@@ -13,9 +13,6 @@ const STAND_IN_LOGO = '/favicon.svg';
 export async function episodeLength(slug: string): Promise<number | undefined> {
 	return (await env.DB.prepare('SELECT duration FROM episodes WHERE slug = ?').bind(slug).first<number>('duration')) ?? undefined;
 }
-
-// "The Tim Ferriss Show" and "Tim Ferriss Show" are one podcast.
-const plainName = (title: string) => slugify(title).replace(/^the-/, '');
 
 const daysApart = (a: string, b: string) => Math.abs(Date.parse(a) - Date.parse(b)) / (24 * 60 * 60 * 1000);
 
@@ -69,5 +66,7 @@ export async function saveEpisode({ podcast, latvian, ...episode }: NewEpisode):
 			WHERE NOT EXISTS (SELECT 1 FROM clips WHERE clips.episode = ?1)`
 		).bind(slug, show, episode.short, episode.title, episode.speaker, episode.date, episode.duration, episode.youtube, JSON.stringify(episode.chapters), latvian ? JSON.stringify(latvian) : null, episode.spotify ?? null, episode.spotifyVideo ? 1 : 0)
 	]);
+	// A podcast with published clips can't be rewritten, but one still showing the site's icon can be given its logo.
+	if (podcast.logo) await env.DB.prepare('UPDATE podcasts SET logo = ?2 WHERE slug = ?1 AND logo = ?3').bind(show, podcast.logo, STAND_IN_LOGO).run();
 	return { slug, saved: stored.meta.changes > 0 };
 }
