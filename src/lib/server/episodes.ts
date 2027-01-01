@@ -14,8 +14,42 @@ export async function episodeLength(slug: string): Promise<number | undefined> {
 	return (await env.DB.prepare('SELECT duration FROM episodes WHERE slug = ?').bind(slug).first<number>('duration')) ?? undefined;
 }
 
+// "The Tim Ferriss Show" and "Tim Ferriss Show" are one podcast.
+const plainName = (title: string) => slugify(title).replace(/^the-/, '');
+
+const daysApart = (a: string, b: string) => Math.abs(Date.parse(a) - Date.parse(b)) / (24 * 60 * 60 * 1000);
+
+export interface KnownEpisode {
+	slug: string;
+	podcast: string;
+	title: string;
+	speaker: string;
+	date: string;
+	youtube: string;
+}
+
+// Spotify and YouTube can differ in an episode's title, date and length, and a show can upload it twice.
+// So a new video ID alone doesn't make it a new episode.
+export async function lookalikes({ podcast, youtube, title, speaker, date }: NewEpisode): Promise<KnownEpisode[]> {
+	const { results } = await env.DB.prepare(
+		`SELECT episodes.slug, podcasts.title AS podcast, episodes.title, speaker, date, youtube
+		FROM episodes JOIN podcasts ON podcasts.slug = episodes.podcast`
+	).all<KnownEpisode>();
+	if (results.some((known) => known.youtube === youtube)) return [];
+	return results.filter((known) => {
+		const sameShow = plainName(known.podcast) === plainName(podcast.title);
+		const apart = daysApart(known.date, date);
+		return (sameShow && (slugify(known.title) === slugify(title) || apart <= 3)) || (slugify(known.speaker) === slugify(speaker) && apart <= 14);
+	});
+}
+
+async function showSlug(title: string): Promise<string> {
+	const { results } = await env.DB.prepare('SELECT slug, title FROM podcasts').all<Pick<Podcast, 'slug' | 'title'>>();
+	return results.find((show) => plainName(show.title) === plainName(title))?.slug ?? slugify(title);
+}
+
 export async function saveEpisode({ podcast, latvian, ...episode }: NewEpisode): Promise<{ slug: string; saved: boolean }> {
-	const show = slugify(podcast.title);
+	const show = await showSlug(podcast.title);
 	const known = await env.DB.prepare('SELECT slug FROM episodes WHERE youtube = ?').bind(episode.youtube).first<string>('slug');
 	const slug = known ?? (await freeSlug('episodes', episode.short));
 	const [, stored] = await env.DB.batch([
