@@ -22,6 +22,7 @@ export interface Episode {
 	duration: number;
 	youtube: string;
 	spotify?: string;
+	spotifyVideo?: boolean;
 	chapters: Chapter[];
 }
 

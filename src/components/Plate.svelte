@@ -77,7 +77,7 @@
 					</div>
 					{@render facts()}
 				{:else if !episode.youtube && episode.spotify}
-					<SpotifyPlayer episode={episode.spotify} start={clip.start} title="{clip.title}, {episode.title}">
+					<SpotifyPlayer episode={episode.spotify} video={episode.spotifyVideo} start={clip.start} title="{clip.title}, {episode.title}">
 						{@render facts()}
 					</SpotifyPlayer>
 				{:else}

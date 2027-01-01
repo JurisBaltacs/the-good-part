@@ -7,7 +7,7 @@ import { pictureOf } from '#lib/stills.ts';
 import type { Catalogue, Clip, ClipRecord, ClipText, Draft, EpisodeRecord, Notes, Podcast } from '#lib/types.ts';
 
 type Localized<T> = T & { latvian: string | null };
-type EpisodeRow = Localized<Omit<EpisodeRecord, 'chapters' | 'spotify'> & { chapters: string; spotify: string | null }>;
+type EpisodeRow = Localized<Omit<EpisodeRecord, 'chapters' | 'spotify' | 'spotifyVideo'> & { chapters: string; spotify: string | null; spotifyVideo: number }>;
 type ClipRow = Localized<Omit<ClipRecord, 'topics' | 'still' | 'removed'> & { topics: string; still: string | null; removed: number }>;
 type NotesRow = Localized<{ description: string; points: string }>;
 
@@ -24,7 +24,7 @@ export async function loadCatalogue(edition: Edition, draft?: ClipRecord): Promi
 export async function loadEverything(edition: Edition): Promise<Catalogue> {
 	const [podcasts, episodes, clips, topics] = await env.DB.batch<unknown>([
 		env.DB.prepare('SELECT slug, title, logo, language FROM podcasts ORDER BY rowid'),
-		env.DB.prepare('SELECT slug, podcast, short, title, speaker, date, duration, youtube, spotify, chapters, latvian FROM episodes ORDER BY date DESC'),
+		env.DB.prepare('SELECT slug, podcast, short, title, speaker, date, duration, youtube, spotify, spotify_video AS spotifyVideo, chapters, latvian FROM episodes ORDER BY date DESC'),
 		env.DB.prepare(
 			`SELECT slug, episode, title, subtitle, start_at AS start, end_at AS end, topics, still, removed, latvian,
 				(SELECT count(*) FROM comments WHERE comments.clip = clips.slug) AS comments
@@ -50,7 +50,7 @@ function only(language: Podcast['language'], catalogue: Catalogue): Catalogue {
 }
 
 function episodeIn(lang: Lang, { latvian, ...row }: EpisodeRow): EpisodeRecord {
-	const episode: EpisodeRecord = { ...row, spotify: row.spotify ?? undefined, chapters: JSON.parse(row.chapters) };
+	const episode: EpisodeRecord = { ...row, spotify: row.spotify ?? undefined, spotifyVideo: row.spotifyVideo === 1, chapters: JSON.parse(row.chapters) };
 	if (lang === 'en' || !latvian) return episode;
 	const text: { short: string; chapters: string[] } = JSON.parse(latvian);
 	return { ...episode, short: text.short, chapters: episode.chapters.map(({ at, title }, i) => ({ at, title: text.chapters[i] ?? title })) };

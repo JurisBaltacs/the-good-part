@@ -6,6 +6,7 @@ import { deleteClip, isLatvian, loadEverything, nameTopicInLatvian, setTopics } 
 import { deleteComment, latestComments } from '#lib/server/comments.ts';
 import { addDraft, discardDraft, loadDrafts, publishDraft, replaceDraft } from '#lib/server/drafts.ts';
 import { episodeLength, lookalikes, saveEpisode } from '#lib/server/episodes.ts';
+import { spotifyHasVideo } from '#lib/server/spotify.ts';
 
 const instructions = `This is the owner's personal site of podcast clips. The owner gives you a link to an episode and says which clips they want. You find each moment and save it as a draft, the owner looks at a preview, and you publish it when they say so.
 
@@ -48,6 +49,7 @@ const episodeInput = z
 		}),
 		youtube: z.string().regex(/^[\w-]{11}$/).default('').describe('The 11-character YouTube video ID. Leave out only if the episode is not on YouTube'),
 		spotify: z.string().regex(/^[A-Za-z0-9]{22}$/).optional().describe('The 22-character ID from an open.spotify.com/episode/ link'),
+		spotifyVideo: z.boolean().optional().describe('Whether the Spotify episode has video. Set only when save_episode says it could not check'),
 		title: z.string().trim().min(1).max(200).describe('The full title on YouTube, or on Spotify without it'),
 		short: z.string().trim().min(1).max(40).describe('A short name, usually the guest'),
 		speaker: z.string().trim().min(1).max(80),
@@ -156,6 +158,10 @@ export function clipTools(site: string): McpServer {
 			const similar = differentEpisode ? [] : await lookalikes(episode);
 			if (similar.length > 0) {
 				return problem(`Not saved, because this may already be in the library: ${JSON.stringify(similar)}. If it is the same episode, use its slug in save_draft, with times from its video. If it isn't clear, ask the owner. Only for a different episode, call save_episode again with differentEpisode set to true.`);
+			}
+			if (episode.spotify && !episode.youtube) {
+				episode.spotifyVideo = (await spotifyHasVideo(episode.spotify)) ?? episode.spotifyVideo;
+				if (episode.spotifyVideo === undefined) return problem('Not saved, because Spotify could not be checked for video. Try again, or ask the owner whether the episode has video and set spotifyVideo.');
 			}
 			const { slug, saved } = await saveEpisode(episode);
 			if (!saved) return problem(`This episode is already in the library as "${slug}" and has published clips, so it can no longer be changed. Use that slug.`);
