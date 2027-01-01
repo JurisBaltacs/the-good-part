@@ -7,5 +7,18 @@ export default defineConfig({
 	adapter: cloudflare({ imageService: 'passthrough' }),
 	session: false,
 	integrations: [svelte()],
-	prefetch: { prefetchAll: false }
+	prefetch: { prefetchAll: false },
+	vite: {
+		plugins: [
+			{
+				// The dev server swaps new text into islands only, so refresh the page to redraw the rest.
+				name: 'reload-on-text-change',
+				hotUpdate({ file }) {
+					if (this.environment.name !== 'client' || !file.includes('/src/i18n/')) return;
+					this.environment.hot.send({ type: 'full-reload' });
+					return [];
+				}
+			}
+		]
+	}
 });
