@@ -21,6 +21,7 @@ export interface Episode {
 	date: string;
 	duration: number;
 	youtube: string;
+	spotify?: string;
 	chapters: Chapter[];
 }
 

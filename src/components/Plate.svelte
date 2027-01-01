@@ -8,6 +8,7 @@
 	import Discussion from './Discussion.svelte';
 	import EpisodeTimeline from './EpisodeTimeline.svelte';
 	import Rule from './Rule.svelte';
+	import SpotifyPlayer from './SpotifyPlayer.svelte';
 	import Still from './Still.svelte';
 	import TopicList from './TopicList.svelte';
 
@@ -75,6 +76,10 @@
 						<p class="fig">{t('clip.gone')}<span>{t('clip.goneWhy')}</span></p>
 					</div>
 					{@render facts()}
+				{:else if !episode.youtube && episode.spotify}
+					<SpotifyPlayer episode={episode.spotify} start={clip.start} title="{clip.title}, {episode.title}">
+						{@render facts()}
+					</SpotifyPlayer>
 				{:else}
 					<ClipPlayer video={episode.youtube} start={clip.start} end={clip.end} title="{clip.title}, {episode.title}" onunavailable={() => (unavailable = true)}>
 						{#snippet cover()}<Still {picture} eager />{/snippet}
