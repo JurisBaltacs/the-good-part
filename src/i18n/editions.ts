@@ -5,7 +5,7 @@ export type Lang = 'en' | 'lv';
 export const editionLabels: Record<Edition, { name: string; short: string }> = {
 	lat: { name: 'LAT Content', short: 'LAT' },
 	eng: { name: 'ENG Content', short: 'ENG' },
-	all: { name: 'ALL Content', short: 'ALL' }
+	all: { name: 'All Content', short: 'All' }
 };
 
 export function langOf(edition: Edition): Lang {
