@@ -97,15 +97,8 @@
 	</div>
 
 	<section class="points" aria-labelledby="points">
-		{#if notes.points.length === 1}
-			<h2 id="points">{t('clip.about')}</h2>
-			<p>{notes.points[0]}</p>
-		{:else}
-			<h2 id="points">{t('clip.points')}</h2>
-			<ul>
-				{#each notes.points as point (point)}<li>{point}</li>{/each}
-			</ul>
-		{/if}
+		<h2 id="points">{t('clip.about')}</h2>
+		<p>{notes.points.join(' ')}</p>
 	</section>
 
 	<div class="below">
@@ -278,19 +271,6 @@
 
 	.points p {
 		margin-top: 20px;
-		text-wrap: pretty;
-	}
-
-	.points ul {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-		gap: 26px 56px;
-		margin-top: 20px;
-	}
-
-	.points li {
-		padding-top: 13px;
-		background: linear-gradient(var(--line), var(--line)) 0 0 / 60px 1px no-repeat;
 		text-wrap: pretty;
 	}
 

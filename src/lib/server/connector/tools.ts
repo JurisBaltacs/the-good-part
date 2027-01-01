@@ -77,7 +77,7 @@ const changesSite = { readOnlyHint: false, destructiveHint: true, openWorldHint:
 const NO_DRAFT = 'There is no such draft. It was published, discarded or deleted after 24 hours. Look it up with read_drafts.';
 const NO_CLIP = 'There is no such clip. Look it up with read_library.';
 
-// The database keeps the summary as the only entry in "points". Older clips have several there.
+// The database keeps the summary as the only entry in "points".
 function stored<T extends { summary: string }>({ summary, ...text }: T) {
 	return { ...text, points: [summary] };
 }
